@@ -2,568 +2,198 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070b12">
-<title>Phone Link PRO</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KENZII PHONE LINK</title>
 <style>
-:root{--ac:hsl(42,100%,60%);--ln:#1f2740;--dim:#8892aa}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-body{margin:0;background:radial-gradient(900px 480px at 50% -5%,#121a2e,#070b12 65%) fixed;color:#e8ecf6;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:calc(12px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom))}
-main{max-width:1000px;margin:auto;display:grid;gap:12px}
-header{display:flex;align-items:center;gap:10px}h1{flex:1;margin:0;font-size:1.3rem}
-h2{margin:0 0 8px;font-size:1rem;color:#c4cadb}
-.pill{font-size:.8rem;padding:4px 12px;border-radius:99px;background:#252d44;color:var(--dim)}
-.pill.ok{background:#12351f;color:#4ade80}.pill.bad{background:#3a1820;color:#ff7b8a}.pill.wait{background:#3a2e10;color:#ffd54a}
-.card{background:rgba(16,21,34,.9);border:1px solid var(--ln);border-radius:16px;padding:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.wide{grid-column:1/-1}
-button{background:var(--ac);color:#111;border:0;border-radius:11px;padding:10px 15px;font:inherit;font-weight:700}
-button.s{background:#252d44;color:#e8ecf6}button:disabled{opacity:.5}
-select{background:#252d44;color:#fff;border:0;border-radius:9px;padding:8px;font:inherit}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.note{color:var(--dim);font-size:.85rem;margin:6px 0 0}
-input[type=text]{flex:1;min-width:140px;background:#0a0e18;color:#fff;border:1px solid var(--ln);border-radius:10px;padding:10px;font:inherit;letter-spacing:.08em}
-input[type=range]{width:100%;accent-color:#ffb300}
-.code{font:700 2rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;margin:6px 0;color:var(--ac)}
-canvas{display:block;width:100%;background:#080b13;border-radius:10px}
-#c3d{height:480px;background:radial-gradient(circle at 50% 38%,#1c2540,#07090f 72%)}#cmp{height:280px}.gr{height:140px}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font:13px ui-monospace,monospace;margin-top:8px}
-.kv span{color:var(--dim)}.kv b{text-align:right}
-.bar{height:10px;background:#151a27;border-radius:8px;overflow:hidden;margin-top:8px}.bar u{display:block;height:100%;width:0;background:#4ade80}.bar.hot u{background:#ff5c6c}
-#log{max-height:130px;overflow:auto;font:12px ui-monospace,monospace;margin-top:10px}#log div{padding:3px 0;border-bottom:1px solid #1a2133}
-#flash{position:fixed;inset:0;z-index:50;display:none}
-#flash.on{display:block;animation:fl .5s steps(2) infinite}
-#flash div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;background:#12060a;border:2px solid #ff3b4e;border-radius:16px;padding:24px 28px}
-#flash h2{font-size:1.8rem;color:#fff;margin:0 0 6px}
-@keyframes fl{0%{background:rgba(255,40,60,.55)}100%{background:rgba(255,40,60,.1)}}
-@media (prefers-reduced-motion:reduce){#flash.on{animation:none;background:rgba(255,40,60,.35)}}
+:root{--c:#2bff6a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:12px;background:#000;color:#b8ffc9;font:14px ui-monospace,Consolas,monospace}
+main{max-width:1200px;margin:auto}h1{color:var(--c);text-shadow:0 0 10px var(--c)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.box{border:1px solid var(--c);padding:12px;background:#010a03;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button,input{font:inherit;background:#001a08;color:var(--c);border:1px solid var(--c);padding:10px}
+input{flex:1;min-width:0}button:hover{background:var(--c);color:#000}
+#out{height:300px;overflow:auto;white-space:pre-wrap;color:var(--c)}
+video{width:100%;max-height:340px;background:#000;border:1px solid #145c2c}
+#stage{height:460px;display:grid;place-items:center;perspective:1500px;overflow:hidden}
+#ph,#ph div{position:absolute;transform-style:preserve-3d}
+#ph{width:170px;height:350px}
+#ph div{inset:0;border:3px solid var(--c);border-radius:26px;backface-visibility:hidden;display:grid;place-items:center;text-align:center;font-size:22px}
+#ph .f{background:#032b10;transform:translateZ(8px)}
+#ph .b{background:#222;transform:rotateY(180deg) translateZ(8px)}
+#ph .e{backface-visibility:visible;background:#0b5a24}
+#sign{background:#c00;color:#fff;padding:12px;text-align:center}
+#cover{position:fixed;inset:0;z-index:9;display:grid;place-items:center;font-size:2rem;text-align:center}
+#rain{position:fixed;inset:0;pointer-events:none;opacity:.12;z-index:8}
 </style>
 </head>
 <body>
+<canvas id="rain"></canvas>
 <main>
-<header><h1>Phone Link PRO</h1><span class="pill" id="conn">Not linked</span></header>
+<h1>KENZII PHONE LINK</h1>
+<p id="st">select device_</p>
+<div class="row" id="pick"><button id="isL">[ LAPTOP ]</button><button id="isP">[ PHONE ]</button></div>
 
-<section class="card" id="choose">
- <h2>Which device is this?</h2>
- <div class="row"><button id="bRx">This is the laptop</button><button class="s" id="bTx">This is the phone</button></div>
- <p class="note">Open this same page on both. The laptop shows a code, the phone enters it. Then the laptop mirrors your phone live and sounds an alarm when the phone feels a disturbance.</p>
-</section>
-
-<section id="rx" hidden>
- <div class="grid">
-  <div class="card"><h2>Pair a phone</h2><div class="code" id="rxCode">…</div>
-   <div class="row"><input type="text" id="rxLink" readonly aria-label="Link for the phone"><button class="s" id="rxCopy">Copy link</button></div>
-   <p class="note" id="rxMsg">Creating your code…</p>
-   <div class="kv"><span>Updates</span><b id="rxHz">0 /s</b><span>Delay</span><b id="rxRtt">--</b><span>Phone battery</span><b id="rxBat">--</b><span>Alerts</span><b id="rxN">0</b></div></div>
-  <div class="card"><h2>Alarm</h2>
-   <label for="vol">Volume <b id="volV">70</b>%</label><input type="range" id="vol" min="0" max="100" value="70">
-   <div class="row">Sound <select id="snd"><option value="siren">Siren</option><option value="beep">Beeps</option></select><label><input type="checkbox" id="mute"> Mute</label></div>
-   <div class="row"><button class="s" id="rxTest">Test alarm</button></div>
-   <div id="log" aria-live="polite"></div></div>
-  <div class="card wide"><h2>Your phone, live</h2><canvas id="c3d"></canvas>
-   <div class="row">Finish <select id="fin"><option value="titanium">Titanium</option><option value="blue">Deep blue</option><option value="black">Space black</option><option value="gold">Gold</option></select><button class="s" id="yaw">Calibrate yaw</button></div>
-   <div class="kv"><span>Alpha</span><b id="oa">--</b><span>Beta</span><b id="ob">--</b><span>Gamma</span><b id="og">--</b></div></div>
-  <div class="card"><h2>Compass</h2><canvas id="cmp"></canvas><div class="kv"><span>Heading</span><b id="hd">--</b></div></div>
-  <div class="card"><h2>Acceleration (m/s²)</h2><canvas class="gr" id="gA"></canvas><div class="kv"><span>Strength</span><b id="aM">--</b></div>
-   <h2 style="margin-top:14px">Rotation (°/s)</h2><canvas class="gr" id="gG"></canvas><div class="kv"><span>Strength</span><b id="gM">--</b></div></div>
+<section id="lap" class="grid" hidden>
+ <div class="box">
+  <div id="stage"><div id="ph"><div class="e"></div><div class="f">KENZII<br>▲ TOP</div><div class="b">◉◉<br>BACK</div></div></div>
+  <div id="data">waiting for sensors...</div>
+ </div>
+ <div class="box">
+  <div id="out"></div>
+  <div class="row">kenzii@link:~$ <input id="cli" placeholder="type help"></div>
+  <div class="row" id="btns"></div>
+  <video id="cam" autoplay playsinline muted></video>
  </div>
 </section>
 
-<section id="tx" hidden>
- <div class="card"><h2>Pair with the laptop</h2>
-  <div class="row"><input type="text" id="txCode" placeholder="Code from the laptop" autocomplete="off" autocapitalize="characters" aria-label="Pairing code"><button id="txGo">Connect</button></div>
-  <p class="note" id="txMsg">Enter the code shown on the laptop.</p></div>
- <div class="card"><h2>Sensors</h2><div class="row"><button id="txSens">Start sensors</button></div>
-  <div class="kv"><span>Movement</span><b id="txA">--</b><span>Rotation</span><b id="txG">--</b><span>Heading</span><b id="txH">--</b><span>Delay</span><b id="txR">--</b></div></div>
- <div class="card"><h2>Disturbance alert</h2>
-  <label for="txTh">Threshold <b id="txThV">0.50</b> m/s²</label><input type="range" id="txTh" min="0.1" max="12" step="0.05" value="0.5">
-  <div class="bar" id="txBar"><u></u></div>
-  <div class="row">Trigger <select id="txSrc"><option value="both">Move + rotation</option><option value="acc">Movement only</option><option value="gyr">Rotation only</option></select>
-   Arm delay <select id="txDelay"><option value="5">5 s</option><option value="10">10 s</option><option value="30">30 s</option></select></div>
-  <div class="row"><button class="s" id="txTune">Auto-tune</button><button id="txArm">Arm</button><button class="s" id="txTest">Send test alert</button></div>
-  <div class="kv"><span>Status</span><b id="txSt">Disarmed</b><span>Alerts sent</span><b id="txN">0</b></div>
-  <p class="note">Put the phone down, tap Auto-tune and wait, then Arm. Keep this page open with the screen on.</p></div>
+<section id="tel" hidden>
+ <div id="sign" hidden>● CAMERA AND MIC ARE LIVE, may be recorded</div>
+ <div class="box">
+  <div class="row"><input id="code" placeholder="code from laptop"><button id="go">CONNECT</button></div>
+  <div class="row"><button id="sens">START SENSORS</button><button id="camB">START CAMERA</button><button id="arm">ARM ALARM</button></div>
+  <div class="row">sensitivity <input id="th" type="range" min="0.3" max="8" step="0.1" value="1.5"></div>
+  <div class="row"><input id="msg" placeholder="message, press Enter"></div>
+  <video id="scr" autoplay playsinline muted controls></video>
+  <div id="inbox"></div>
+ </div>
 </section>
 </main>
-
-<div id="flash" role="alertdialog" aria-labelledby="flT"><div><h2 id="flT">Disturbance detected</h2><p id="flM"></p><button id="flX">Dismiss alarm</button></div></div>
+<div id="cover" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-(()=>{'use strict';
-const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),RD=Math.PI/180,f=(v,d=2)=>(v==null||isNaN(v)?0:v).toFixed(d);
-const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789',idOf=c=>'senlab-'+c.toUpperCase().replace(/[^A-Z0-9]/g,'');
-const newCode=()=>{let s='';crypto.getRandomValues(new Uint8Array(10)).forEach(x=>s+=AL[x%AL.length]);return s.slice(0,5)+'-'+s.slice(5)};
-const dpr=()=>Math.min(devicePixelRatio||1,2);
-function fit(cv){const d=dpr(),w=cv.clientWidth*d|0,h=cv.clientHeight*d|0;if(!w||!h)return null;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return{w,h,d,c:cv.getContext('2d')}}
-const pill=(c,t)=>{$('conn').className='pill '+c;$('conn').textContent=t};
-const noPeer=()=>typeof Peer==='undefined';
-const DIR=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-const lerpAng=(a,b,t)=>(a+((b-a+540)%360-180)*t+360)%360;
-let role=null,peer=null,conn=null;
+const $=i=>document.getElementById(i),RD=Math.PI/180;
+let peer,conn,AC,sound=true,role,loop;
+const say=t=>$('st').textContent=t;
+const send=m=>{if(conn&&conn.open)conn.send(m)};
 
-$('bRx').onclick=()=>{if(noPeer()){pill('bad','Library failed to load');return}$('choose').hidden=true;$('rx').hidden=false;startRx()};
-$('bTx').onclick=()=>{$('choose').hidden=true;$('tx').hidden=false;role='tx'};
-const jh=(location.hash.match(/join=([A-Za-z0-9-]+)/)||[])[1];
-if(jh){$('choose').hidden=true;$('tx').hidden=false;role='tx';$('txCode').value=jh.toUpperCase()}
+/* ---- sound ---- */
+function beep(f=1200,d=.04,v=.05){if(!AC||!sound)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+addEventListener('pointerdown',()=>{AC=AC||new AudioContext();AC.resume()});
+addEventListener('keydown',()=>{AC=AC||new AudioContext();beep(700+Math.random()*800,.02,.02)});
+addEventListener('click',e=>{if(e.target.tagName==='BUTTON')beep()});
 
-/* ================= LAPTOP ================= */
-const R={o:[0,0,0],h:null,a:[0,0,0],r:[0,0,0],t:0,yaw:0,pa:0,pb:Math.PI/2-.12,pg:0,el:.3,n:0,bat:null,rtt:null,alerts:0,alertUntil:0,mb:new Array(70).fill(0)};
-let AC=null,MG=null,sirenT=null,sirenStop=null;
-function log(m){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString()+'  '+m;$('log').prepend(d);while($('log').children.length>40)$('log').lastChild.remove()}
-function startRx(){
- role='rx';initAudio();
- if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
- const code=newCode();pill('wait','Waiting for phone');
- peer=new Peer(idOf(code));
- peer.on('open',()=>{$('rxCode').textContent=code;
-  $('rxLink').value=location.protocol==='file:'?'(host this page on HTTPS first)':location.href.split('#')[0]+'#join='+code;
-  $('rxMsg').textContent='On the phone, open the link or type the code. Keep this tab open.'});
- peer.on('connection',c=>{if(conn)try{conn.close()}catch(_){}conn=c;
-  c.on('open',()=>{pill('ok','Phone linked');$('rxMsg').textContent='Phone linked.';log('Phone linked')});
-  c.on('data',onRx);
-  c.on('close',()=>{pill('wait','Phone disconnected');$('rxMsg').textContent='Phone disconnected. Reconnect with the same code.';log('Phone disconnected')})});
- peer.on('disconnected',()=>{try{peer.reconnect()}catch(_){}});
- peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();startRx();return}pill('bad','Connection problem');$('rxMsg').textContent='Problem: '+e.type+'. Reload to retry.'});
- setInterval(()=>{$('rxHz').textContent=R.n+' /s';R.n=0},1000);
- requestAnimationFrame(loopRx);
-}
-$('rxCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('rxLink').value);$('rxCopy').textContent='Copied'}catch(_){$('rxLink').select()}setTimeout(()=>$('rxCopy').textContent='Copy link',1800)};
+/* ---- terminal ---- */
+function print(s){const d=document.createElement('div');$('out').append(d);let i=0;
+ const t=setInterval(()=>{d.textContent=s.slice(0,i+=3);$('out').scrollTop=1e9;beep(2400,.005,.008);if(i>=s.length)clearInterval(t)},15)}
 
-class Graph{constructor(cv){this.cv=cv;this.b=[[],[],[]];this.lim=1}
- push(v){this.b.forEach((b,i)=>{b.push(v[i]||0);if(b.length>150)b.shift()})}
- draw(){const q=fit(this.cv);if(!q)return;const{w,h,d,c}=q;c.clearRect(0,0,w,h);let m=0;this.b.forEach(b=>b.forEach(x=>{if(Math.abs(x)>m)m=Math.abs(x)}));
-  this.lim+=(Math.max(m*1.15,1)-this.lim)*.15;c.strokeStyle='#1d2436';c.fillStyle='#667089';c.font=10*d+'px monospace';c.lineWidth=d;
-  for(let i=0;i<=2;i++){const y=4*d+(h-8*d)*i/2;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();c.fillText(f(this.lim*(1-i),1),4*d,y-3*d)}
-  ['#ff5c6c','#4ade80','#4aa8ff'].forEach((col,k)=>{c.strokeStyle=col;c.lineWidth=1.8*d;c.lineJoin='round';c.beginPath();
-   this.b[k].forEach((v,i)=>{const x=i/149*w,y=h/2-clamp(v,-this.lim,this.lim)/this.lim*(h/2-4*d);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()})}}
-const gA=new Graph($('gA')),gG=new Graph($('gG'));
+/* ---- laptop ---- */
+let q=null,shown=[1,0,0,0],yaw=0,el=55,rec=null,alarmT=null;
+function rot(v,[w,x,y,z]){const[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);
+ return[a+w*tx+y*tz-z*ty,b+w*ty+z*tx-x*tz,c+w*tz+x*ty-y*tx]}
+function quat(a,b,g){const x=b*RD/2,y=g*RD/2,z=a*RD/2,cx=Math.cos(x),cy=Math.cos(y),cz=Math.cos(z),sx=Math.sin(x),sy=Math.sin(y),sz=Math.sin(z);
+ return[cx*cy*cz-sx*sy*sz,sx*cy*cz-cx*sy*sz,cx*sy*cz+sx*cy*sz,cx*cy*sz+sx*sy*cz]}
+function align(){if(!q)return;const[x,y]=rot([0,1,-1],q);yaw=Math.atan2(-x,y)}
+function draw(){
+ const t=q||[1,0,0,0],sign=t.reduce((n,v,i)=>n+v*shown[i],0)<0?-1:1;
+ shown=shown.map((v,i)=>v+(t[i]*sign-v)*.3);
+ const len=Math.hypot(...shown);shown=shown.map(v=>v/len);
+ const c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el*RD),se=Math.sin(el*RD);
+ const m=[[1,0,0],[0,-1,0],[0,0,1]].map(axis=>{const[x,y,z]=rot(axis,shown),X=c*x+s*y,Y=-s*x+c*y;return[X,-Y*se-z*ce,-Y*ce+z*se,0]});
+ $('ph').style.transform='matrix3d('+[...m.flat(),0,0,0,1].join(',')+')';
+ requestAnimationFrame(draw)}
 
-function onRx(m){
- if(m.k==='s'){R.o=m.o;R.h=m.h;R.a=m.a;R.r=m.r;R.bat=m.bat;R.rtt=m.l;R.t=performance.now();R.n++;
-  gA.push(m.a);gG.push(m.r);const am=Math.hypot(...m.a);R.mb.push(am);R.mb.shift();
-  $('oa').textContent=f(m.o[0],1)+'°';$('ob').textContent=f(m.o[1],1)+'°';$('og').textContent=f(m.o[2],1)+'°';
-  $('hd').textContent=m.h==null?'--':f(m.h,0)+'° '+DIR[Math.round(m.h/22.5)%16];
-  $('aM').textContent=f(am);$('gM').textContent=f(Math.hypot(...m.r),1);
-  $('rxRtt').textContent=m.l==null?'--':m.l+' ms';$('rxBat').textContent=m.bat==null?'--':Math.round(m.bat*100)+'%'}
- else if(m.k==='alert')alarm(m.v);
- else if(m.k==='p'&&conn&&conn.open)conn.send({k:'q',t:m.t});
-}
-$('yaw').onclick=()=>{R.yaw=R.o[0]};
+function onLap(m){
+ if(m.k==='s'){const first=!q;q=quat(...m.o);if(first)align();
+  $('data').textContent=`alpha ${m.o[0].toFixed(0)}  beta ${m.o[1].toFixed(0)}  gamma ${m.o[2].toFixed(0)} | accel ${m.a.toFixed(2)} | battery ${m.bat==null?'--':Math.round(m.bat*100)+'%'}`}
+ if(m.k==='msg')print('[phone] '+m.v);
+ if(m.k==='alert'){print('[!!] DISTURBANCE '+m.v.toFixed(2)+' m/s2. Type ok to silence');clearInterval(alarmT);alarmT=setInterval(()=>beep(1500,.2,.2),400)}
+ if(m.k==='gps')print(`[gps] https://maps.google.com/?q=${m.lat},${m.lon}`)}
 
-/* ---- realistic 3D phone (from Sensor Lab) ---- */
-const FIN={titanium:{f:[176,179,188],b1:'#9096a4',b2:'#4a4f5e'},blue:{f:[92,110,142],b1:'#44649a',b2:'#141f38'},black:{f:[74,76,84],b1:'#32343c',b2:'#0b0c10'},gold:{f:[208,188,154],b1:'#d2b280',b2:'#6f5838'}};
-const HW=.37,HH=.76,HD=.045,RC=.115;
-function outline(ins){const pts=[],r=RC-ins,cx=HW-ins-r,cy=HH-ins-r;
- [[1,1,0],[-1,1,90],[-1,-1,180],[1,-1,270]].forEach(q=>{for(let i=0;i<=8;i++){const a=(q[2]+90*i/8)*RD;pts.push([q[0]*cx+r*Math.cos(a),q[1]*cy+r*Math.sin(a)])}});return pts}
-const OUT0=outline(0),OUTB=outline(.008),OUTS=outline(.024);
-const rot=(v,a,b,g)=>{let[x,y,z]=v,ca=Math.cos(g),sa=Math.sin(g);[x,z]=[x*ca+z*sa,-x*sa+z*ca];ca=Math.cos(b);sa=Math.sin(b);[y,z]=[y*ca-z*sa,y*sa+z*ca];ca=Math.cos(a);sa=Math.sin(a);[x,y]=[x*ca-y*sa,x*sa+y*ca];return[x,y,z]};
-const nrm=v=>{const m=Math.hypot(...v)||1;return v.map(x=>x/m)};
-const LV=nrm([-.45,-.55,.7]),HV=nrm([LV[0],LV[1]-1,LV[2]]);
-const rgbk=(c,k,a)=>`rgb(${clamp(c[0]*k+255*a,0,255)|0},${clamp(c[1]*k+255*a,0,255)|0},${clamp(c[2]*k+255*a,0,255)|0})`;
-function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-const circ=(c,x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7)};
-function sheen(c,off,a){const g=c.createLinearGradient(-300+off,-300,300+off,300);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.42,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,255,255,${a})`);g.addColorStop(.58,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(-320,-320,640,640)}
-function lens(c,x,y,r,sh){let g=c.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,'#eef0f6');g.addColorStop(.5,'#6a6f80');g.addColorStop(1,'#d4d8e3');c.fillStyle=g;circ(c,x,y,r);c.fill();
- c.fillStyle='#050608';circ(c,x,y,r*.82);c.fill();g=c.createRadialGradient(x-r*.25,y-r*.25,1,x,y,r*.7);g.addColorStop(0,'rgba(130,150,255,.6)');g.addColorStop(.55,'rgba(48,24,100,.6)');g.addColorStop(1,'#000');
- c.fillStyle=g;circ(c,x,y,r*.68);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1.5;c.beginPath();c.arc(x,y,r*.55,Math.PI*1.1,Math.PI*1.6);c.stroke();
- c.fillStyle='#0a0a14';circ(c,x,y,r*.26);c.fill();c.fillStyle='rgba(255,255,255,.75)';circ(c,x-r*.34+sh*r*.25,y-r*.4,r*.1);c.fill()}
-const BOXF=[];[0,1,2].forEach(ax=>[-1,1].forEach(s=>{const j=(ax+1)%3,k=(ax+2)%3;
- const cs=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{const p=[0,0,0];p[ax]=s;p[j]=u;p[k]=v;return p});const n=[0,0,0];n[ax]=s;BOXF.push({n,cs})}));
-const dk=[14,15,19],PARTS=[
- {p:[HW+.002,.26,0],hs:[.006,.1,.02],col:'f',N:[1,0,0]},{p:[-HW-.002,.5,0],hs:[.006,.04,.016],col:'f',N:[-1,0,0]},
- {p:[-HW-.002,.33,0],hs:[.006,.075,.018],col:'f',N:[-1,0,0]},{p:[-HW-.002,.13,0],hs:[.006,.075,.018],col:'f',N:[-1,0,0]},
- {p:[0,-HH-.0005,0],hs:[.07,.003,.014],col:dk,N:[0,-1,0]}];
-for(let i=0;i<5;i++){PARTS.push({p:[.12+i*.03,-HH-.0005,0],hs:[.006,.003,.006],col:dk,N:[0,-1,0]},{p:[-.12-i*.03,-HH-.0005,0],hs:[.006,.003,.006],col:dk,N:[0,-1,0]})}
+const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
+const local={
+ help:()=>print('LAPTOP: '+Object.keys(local).join(' ')+'\nPHONE: '+remote.join(' ')+'\nmsg/say <text>'),
+ clear:()=>$('out').textContent='',
+ align,
+ top:()=>el=90,front:()=>el=0,angle:()=>el=55,
+ ok:()=>{clearInterval(alarmT);print('alarm off')},
+ sound:()=>{sound=!sound;print('sound '+(sound?'on':'off'))},
+ mic:()=>{$('cam').muted=!$('cam').muted;print('mic '+($('cam').muted?'muted':'on'))},
+ full:()=>$('stage').requestFullscreen(),
+ matrix:()=>$('rain').hidden=!$('rain').hidden,
+ color:()=>{const s=document.documentElement.style;s.setProperty('--c',s.getPropertyValue('--c')==='#ffb000'?'#2bff6a':'#ffb000')},
+ snap:()=>{const v=$('cam');if(!v.videoWidth)return print('no camera');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>save(b,'kenzii.png'))},
+ record:()=>{if(rec){rec.stop();rec=null;return print('saved')}if(!$('cam').srcObject)return print('no camera');const parts=[],r=rec=new MediaRecorder($('cam').srcObject);r.ondataavailable=e=>parts.push(e.data);r.onstop=()=>save(new Blob(parts,{type:r.mimeType}),r.mimeType.includes('mp4')?'kenzii.mp4':'kenzii.webm');r.start();print('recording...')},
+ screen:async()=>{if(!conn)return print('no phone');try{peer.call(conn.peer,await navigator.mediaDevices.getDisplayMedia({video:true}));print('sharing laptop screen')}catch(e){print(e.message)}},
+ dump:()=>save(new Blob([$('out').innerText]),'kenzii-log.txt')};
+const remote=['torch','flip','buzz','find','ring','light','black','clock','gps','arm','msg','say','stop'];
 
-function drawPhone(now){
- const q=fit($('c3d'));if(!q)return;const{w,h,c}=q;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
- const F=FIN[$('fin').value]||FIN.titanium,live=now-R.t<1500;let a,b,g;
- if(live){a=(R.o[0]-R.yaw+360)%360;b=R.o[1]*RD;g=R.o[2]*RD}else{a=(now/1000*40)%360;b=Math.PI/2-.12;g=0}
- R.pa=lerpAng(R.pa,a,.3);R.pb+=(b-R.pb)*.3;R.pg+=(g-R.pg)*.3;R.el+=((live?.55:.22)-R.el)*.08;
- const pa=R.pa*RD,pb=R.pb,pg=R.pg,ce=Math.cos(R.el),se=Math.sin(R.el),sc=Math.min(w,h)*.3,cx=w/2,cy=h*.46;
- const tv=v=>{const r=rot(v,pa,pb,pg),dep=r[1]*ce-r[2]*se,up=r[2]*ce+r[1]*se,k=1/(1+dep*.1);return{x:cx+r[0]*sc*k,y:cy-up*sc*k,z:dep}};
- const nv=n=>{const r=rot(n,pa,pb,pg);return[r[0],r[1]*ce-r[2]*se,r[2]*ce+r[1]*se]};
- const shade=n=>({dif:Math.max(0,n[0]*LV[0]+n[1]*LV[1]+n[2]*LV[2]),spec:Math.pow(Math.max(0,n[0]*HV[0]+n[1]*HV[1]+n[2]*HV[2]),40)});
- const poly=(O,z)=>{c.beginPath();O.forEach((p,i)=>{const P=tv([p[0],p[1],z]);i?c.lineTo(P.x,P.y):c.moveTo(P.x,P.y)});c.closePath()};
- const plane=(z,flip)=>{const o=tv([0,0,z]),ux=tv([flip?-.0025:.0025,0,z]),uy=tv([0,-.0025,z]);c.setTransform(ux.x-o.x,ux.y-o.y,uy.x-o.x,uy.y-o.y,o.x,o.y)};
- const box=P=>{const col=P.col==='f'?F.f:P.col;BOXF.forEach(B=>{const nn=nv(B.n);if(nn[1]>=0)return;const sh=shade(nn),k=.3+.8*sh.dif;c.beginPath();
-  B.cs.forEach((qq,i)=>{const V=tv([P.p[0]+qq[0]*P.hs[0],P.p[1]+qq[1]*P.hs[1],P.p[2]+qq[2]*P.hs[2]]);i?c.lineTo(V.x,V.y):c.moveTo(V.x,V.y)});
-  c.closePath();c.fillStyle=rgbk(col,k,sh.spec*.5);c.fill()})};
- c.save();c.translate(cx,cy+sc*.96);c.scale(1,.16);const sg=c.createRadialGradient(0,0,2,0,0,sc*.85);sg.addColorStop(0,'rgba(0,0,0,.6)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;circ(c,0,0,sc*.85);c.fill();c.restore();
- PARTS.forEach(P=>{if(nv(P.N)[1]>=0)box(P)});
- c.lineJoin='round';const n=OUT0.length;
- for(let i=0;i<n;i++){const p0=OUT0[i],p1=OUT0[(i+1)%n],ex=p1[0]-p0[0],ey=p1[1]-p0[1],l=Math.hypot(ex,ey)||1,nn=nv([ey/l,-ex/l,0]);if(nn[1]>=-.001)continue;
-  const sh=shade(nn),k=.28+.85*sh.dif,A=tv([p0[0],p0[1],HD]),B=tv([p1[0],p1[1],HD]),C=tv([p1[0],p1[1],-HD]),D=tv([p0[0],p0[1],-HD]),mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,f0=tv([mx,my,HD]),f1=tv([mx,my,-HD]);let fs;
-  if(Math.hypot(f0.x-f1.x,f0.y-f1.y)<.5)fs=rgbk(F.f,k,sh.spec);else{fs=c.createLinearGradient(f0.x,f0.y,f1.x,f1.y);fs.addColorStop(0,rgbk(F.f,k*1.12,sh.spec*.9));fs.addColorStop(.5,rgbk(F.f,k,sh.spec));fs.addColorStop(1,rgbk(F.f,k*.62,0))}
-  c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.lineTo(C.x,C.y);c.lineTo(D.x,D.y);c.closePath();c.fillStyle=fs;c.fill();c.strokeStyle=fs;c.lineWidth=1;c.stroke()}
- const nb=nv([0,0,-1]);
- if(nb[1]<0){const T0=tv([0,HH,-HD]),T1=tv([0,-HH,-HD]),bg=c.createLinearGradient(T0.x,T0.y,T1.x,T1.y);bg.addColorStop(0,F.b1);bg.addColorStop(1,F.b2);
-  poly(OUT0,-HD);c.fillStyle=bg;c.fill();c.save();poly(OUT0,-HD);c.clip();plane(-HD,true);
-  c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=18;c.shadowOffsetX=4;c.shadowOffsetY=8;const bm=c.createLinearGradient(-128,-280,24,-128);bm.addColorStop(0,F.b1);bm.addColorStop(1,F.b2);rr(c,-128,-284,152,156,38);c.fillStyle=bm;c.fill();c.restore();
-  rr(c,-128,-284,152,156,38);c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=3;c.stroke();rr(c,-122,-278,140,144,33);c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=2;c.stroke();
-  const sh=clamp(nb[0]*2,-1,1);lens(c,-84,-240,30,sh);lens(c,-84,-168,30,sh);lens(c,-12,-204,30,sh);
-  c.fillStyle='#fff6d0';circ(c,-12,-262,9);c.fill();c.fillStyle='#10121a';circ(c,-12,-148,10);c.fill();
-  c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=5;circ(c,0,40,24);c.stroke();
-  c.fillStyle='rgba(255,255,255,.28)';c.font='600 15px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('PHONE LINK',0,250);
-  sheen(c,nb[0]*260,.16);c.restore();poly(OUT0,-HD);c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1.5;c.stroke()}
- const nf=nv([0,0,1]);
- if(nf[1]<0){poly(OUT0,HD);c.fillStyle=rgbk(F.f,.55,0);c.fill();poly(OUTB,HD+.0003);c.fillStyle='#050507';c.fill();
-  poly(OUTS,HD+.0006);c.fillStyle='#10162e';c.fill();c.save();poly(OUTS,HD+.0006);c.clip();plane(HD+.0006,false);screenUI(c,now);sheen(c,nf[0]*260,.15);c.restore();
-  poly(OUT0,HD);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.3;c.stroke()}
- PARTS.forEach(P=>{if(nv(P.N)[1]<0)box(P)});
- c.setTransform(1,0,0,1,0,0);
- if(!live){c.fillStyle='#8892aa';c.font='13px system-ui';c.textAlign='center';c.fillText('Waiting for phone data…',w/2,h-12)}
-}
-function screenUI(c,now){
- const dt=new Date(),hh=String(dt.getHours()).padStart(2,'0'),mm=String(dt.getMinutes()).padStart(2,'0'),hd=R.h==null?0:R.h,al=now<R.alertUntil;
- c.textBaseline='middle';
- let g=c.createLinearGradient(0,-296,0,296);g.addColorStop(0,'#10162e');g.addColorStop(.55,'#241a45');g.addColorStop(1,'#3a1d4a');c.fillStyle=g;c.fillRect(-142,-298,284,596);
- g=c.createRadialGradient(60,-40,4,60,-40,280);g.addColorStop(0,al?'rgba(255,60,80,.55)':'hsla(42,100%,60%,.35)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(-142,-298,284,596);
- c.fillStyle='#fff';c.font='bold 22px system-ui,sans-serif';c.textAlign='left';c.fillText(hh+':'+mm,-112,-266);
- for(let i=0;i<4;i++){rr(c,62+i*9,-258-(5+i*3.5),6,5+i*3.5,2);c.fill()}
- const lev=R.bat==null?.8:R.bat;rr(c,102,-276,32,17,5);c.strokeStyle='rgba(255,255,255,.65)';c.lineWidth=2;c.stroke();
- rr(c,105,-273,Math.max(3,26*lev),11,3);c.fillStyle=lev<.2?'#ff5c6c':'#fff';c.fill();c.fillStyle='rgba(255,255,255,.65)';c.fillRect(135,-270,3,6);
- rr(c,-44,-282,88,26,13);c.fillStyle='#000';c.fill();c.fillStyle='rgba(90,120,255,.55)';circ(c,28,-269,2.5);c.fill();
- c.textAlign='center';c.fillStyle='rgba(255,255,255,.72)';c.font='600 20px system-ui,sans-serif';c.fillText(dt.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}),0,-198);
- c.fillStyle='#fff';c.font='300 96px system-ui,sans-serif';c.fillText(hh+':'+mm,0,-130);
- rr(c,-124,-64,248,130,28);c.fillStyle='rgba(255,255,255,.11)';c.fill();
- c.textAlign='left';c.fillStyle='rgba(255,255,255,.55)';c.font='bold 14px system-ui,sans-serif';c.fillText('COMPASS',-104,-40);
- c.fillStyle='#fff';c.font='bold 54px system-ui,sans-serif';c.fillText(f(hd,0)+'°',-104,8);
- c.fillStyle='hsl(42,100%,65%)';c.font='600 22px system-ui,sans-serif';c.fillText(R.h==null?'--':DIR[Math.round(hd/22.5)%16],-104,44);
- c.save();c.translate(66,2);c.rotate(-hd*RD);c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=3;circ(c,0,0,44);c.stroke();
- c.fillStyle='#ff5c6c';c.beginPath();c.moveTo(0,-36);c.lineTo(8,0);c.lineTo(-8,0);c.fill();c.fillStyle='#9aa2b8';c.beginPath();c.moveTo(0,36);c.lineTo(8,0);c.lineTo(-8,0);c.fill();c.restore();
- rr(c,-124,80,120,98,24);c.fillStyle='rgba(255,255,255,.11)';c.fill();rr(c,4,80,120,98,24);c.fill();
- c.fillStyle='rgba(255,255,255,.55)';c.font='bold 13px system-ui,sans-serif';c.fillText('ACCEL',-106,102);c.fillText('LINK',22,102);
- c.fillStyle='#fff';c.font='bold 36px system-ui,sans-serif';c.fillText(f(Math.hypot(...R.a),1),-106,138);c.fillText(R.rtt==null?'--':R.rtt,22,138);
- c.fillStyle='rgba(255,255,255,.5)';c.font='600 14px system-ui,sans-serif';c.fillText('m/s²',-106,162);c.fillText('ms delay',22,162);
- rr(c,-124,192,248,74,24);c.fillStyle='rgba(255,255,255,.11)';c.fill();c.fillStyle='rgba(255,255,255,.55)';c.font='bold 13px system-ui,sans-serif';c.fillText('MOTION',-106,212);
- let mx=1;R.mb.forEach(v=>{if(v>mx)mx=v});c.beginPath();R.mb.forEach((v,i)=>{const x=-104+i/69*208,y=254-v/mx*30;i?c.lineTo(x,y):c.moveTo(x,y)});
- c.strokeStyle='hsl(42,100%,65%)';c.lineWidth=3;c.lineJoin='round';c.stroke();
- if(al){rr(c,-124,-64,248,130,28);c.fillStyle='#e11d48';c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='bold 30px system-ui,sans-serif';c.fillText('DISTURBANCE',0,-12);c.font='600 18px system-ui,sans-serif';c.fillText('Phone was moved',0,28)}
- rr(c,-50,278,100,6,3);c.fillStyle='rgba(255,255,255,.85)';c.fill();
-}
+function run(line){const[c,...r]=line.trim().split(' ');print('$ '+line);
+ if(Object.hasOwn(local,c))local[c]();
+ else if(remote.includes(c)){if(!conn||!conn.open)return print('no phone linked');send({k:c,v:r.join(' ')});print('[+] sent '+c)}
+ else print('command not found')}
+$('cli').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){run(e.target.value);e.target.value=''}};
 
-/* ---- compass ---- */
-let dispH=0;
-function drawCompass(){const q=fit($('cmp'));if(!q)return;const{w,h,d,c}=q,cx=w/2,cy=h/2,r=Math.min(w,h)/2-14*d;c.clearRect(0,0,w,h);
- dispH=lerpAng(dispH,R.h==null?0:R.h,.25);c.fillStyle='#10172a';c.beginPath();c.arc(cx,cy,r,0,7);c.fill();c.strokeStyle='#3a4670';c.lineWidth=3*d;c.stroke();
- c.save();c.translate(cx,cy);c.rotate(-dispH*RD);
- for(let a=0;a<360;a+=10){const l=a%90===0?16:a%30===0?11:6;c.save();c.rotate(a*RD);c.strokeStyle=a%90===0?'#e9ecf4':'#5b6683';c.lineWidth=d;c.beginPath();c.moveTo(0,-r+2*d);c.lineTo(0,-r+(2+l)*d);c.stroke();c.restore()}
- c.font='bold '+18*d+'px system-ui';c.textAlign='center';c.textBaseline='middle';
- [['N',0,'#ff5c6c'],['E',90,'#e9ecf4'],['S',180,'#e9ecf4'],['W',270,'#e9ecf4']].forEach(([t,a,col])=>{c.save();c.rotate(a*RD);c.fillStyle=col;c.fillText(t,0,-r+38*d);c.restore()});
- c.fillStyle='#ff5c6c';c.beginPath();c.moveTo(0,-r*.55);c.lineTo(9*d,0);c.lineTo(-9*d,0);c.fill();c.fillStyle='#8b93a7';c.beginPath();c.moveTo(0,r*.55);c.lineTo(9*d,0);c.lineTo(-9*d,0);c.fill();c.restore();
- c.fillStyle='#ffd54a';c.beginPath();c.moveTo(cx,cy-r-3*d);c.lineTo(cx-7*d,cy-r+12*d);c.lineTo(cx+7*d,cy-r+12*d);c.fill()}
-function loopRx(now){requestAnimationFrame(loopRx);drawPhone(now);drawCompass();gA.draw();gG.draw()}
+$('isL').onclick=()=>{role='lap';$('pick').hidden=true;$('lap').hidden=false;
+ const code=Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n%31]).join('');
+ peer=new Peer('kenzii-'+code);
+ peer.on('open',()=>{say('CODE: '+code);print('KENZII terminal ready\nphone link: '+location.href.split('#')[0]+'#'+code+'\ntype help')});
+ peer.on('connection',c=>{conn=c;q=null;c.on('open',()=>print('[+] phone linked'));c.on('data',onLap);c.on('close',()=>print('[-] phone lost'))});
+ peer.on('call',c=>{if(!conn||c.peer!==conn.peer)return c.close();c.answer();c.on('stream',s=>$('cam').srcObject=s)});
+ peer.on('error',e=>say('error: '+e.type));
+ ['help','align','snap','record','screen','mic','torch','flip','find','gps'].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>run(n);$('btns').append(b)});
+ draw()};
 
-/* ---- alarm ---- */
-function initAudio(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(!MG){MG=AC.createGain();MG.connect(AC.destination);MG.gain.value=.7}AC.resume()}
-$('vol').oninput=()=>{$('volV').textContent=$('vol').value;if(MG)MG.gain.value=$('vol').value/100};
-function tone(fr,t,dur){const o=AC.createOscillator(),k=AC.createGain();o.type='square';o.frequency.setValueAtTime(fr,t);k.gain.setValueAtTime(.0001,t);k.gain.exponentialRampToValueAtTime(.4,t+.01);k.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(k);k.connect(MG);o.start(t);o.stop(t+dur+.02)}
-function siren(){if($('mute').checked||!AC)return;AC.resume();const t=AC.currentTime;
- if($('snd').value==='beep'){for(let i=0;i<3;i++)tone(1000,t+i*.3,.15)}else{for(let i=0;i<4;i++)tone(i%2?900:1400,t+i*.25,.24)}}
-function alarm(v){R.alerts++;$('rxN').textContent=R.alerts;const time=new Date().toLocaleTimeString();
- R.alertUntil=performance.now()+8000;$('flM').textContent='Movement of '+f(v)+' m/s² at '+time;$('flash').classList.add('on');$('flX').focus();
- document.title='ALERT · Phone Link';log('ALERT '+f(v)+' m/s²');clearInterval(sirenT);clearTimeout(sirenStop);siren();sirenT=setInterval(siren,1000);sirenStop=setTimeout(dismiss,30000);
- if('Notification' in window&&Notification.permission==='granted'){try{new Notification('Disturbance detected',{body:'Phone moved at '+time})}catch(_){}}}
-function dismiss(){clearInterval(sirenT);clearTimeout(sirenStop);$('flash').classList.remove('on');document.title='Phone Link PRO'}
-$('flX').onclick=dismiss;$('rxTest').onclick=()=>{initAudio();alarm(1.23)};
+/* ---- phone ---- */
+let cam,call,face='environment',torch=false,armedAt=0,lastAlert=0,o=null,acc=0,bat=null,started=false;
+navigator.getBattery?.().then(b=>{bat=b.level;b.onlevelchange=()=>bat=b.level});
+const phone=()=>{role='tel';$('pick').hidden=true;$('tel').hidden=false};
+$('isP').onclick=phone;
+if(location.hash){phone();$('code').value=location.hash.slice(1)}
+const note=t=>{say(t);send({k:'msg',v:t})};
 
-/* ================= PHONE ================= */
-const P={o:[0,0,0],h:null,abs:false,a:[0,0,0],r:[0,0,0],g:[0,0,0],lp:[0,0,0],t:0,lin:0,rot:0,live:false,bat:null,rtt:null};
-const sgn=/iP(hone|ad|od)/.test(navigator.userAgent)?-1:1;
-let txPeer=null,txConn=null,txTarget='',retry=null,th=.5,armAt=0,armed=false,wantArm=false,lastAlert=0,sent=0,tune=null;
-if(navigator.getBattery)navigator.getBattery().then(b=>{P.bat=b.level;b.onlevelchange=()=>P.bat=b.level}).catch(()=>{});
-function txConnect(){
- if(noPeer()){$('txMsg').textContent='Could not load the connection library. Check your internet and reload.';return}
- const code=$('txCode').value.trim();if(code.replace(/[^A-Za-z0-9]/g,'').length<10){$('txMsg').textContent='The code has 10 characters, like K7Q2M-9XD4P.';return}
- txTarget=idOf(code);try{if(txPeer)txPeer.destroy()}catch(_){}
- pill('wait','Connecting…');$('txMsg').textContent='Connecting to the laptop…';
- txPeer=new Peer();txPeer.on('open',link);
- txPeer.on('error',e=>{pill('bad','Not linked');$('txMsg').textContent=e.type==='peer-unavailable'?'Code not found. Make sure the laptop is on its pairing screen.':'Connection problem: '+e.type});
-}
-function link(){
- txConn=txPeer.connect(txTarget,{reliable:true});
- txConn.on('open',()=>{pill('ok','Linked to laptop');$('txMsg').textContent='Linked. Start the sensors, then arm.'});
- txConn.on('data',m=>{if(m.k==='q')P.rtt=Date.now()-m.t});
- txConn.on('close',()=>{pill('wait','Reconnecting…');$('txMsg').textContent='Lost the laptop. Reconnecting…';clearTimeout(retry);retry=setTimeout(()=>{if(txPeer&&!txPeer.destroyed)link()},2000)});
- txConn.on('error',()=>{});
-}
-const send=m=>{if(txConn&&txConn.open){try{txConn.send(m)}catch(_){}}};
-$('txGo').onclick=txConnect;
-function onMotion(e){const now=performance.now(),g=e.accelerationIncludingGravity,a=e.acceleration,r=e.rotationRate;let ax=0,ay=0,az=0;
- if(g&&g.x!=null)P.g=[g.x*sgn,g.y*sgn,g.z*sgn];
- if(a&&a.x!=null){ax=a.x*sgn;ay=a.y*sgn;az=a.z*sgn}else if(g&&g.x!=null){P.lp=P.lp.map((v,i)=>v*.9+P.g[i]*.1);ax=P.g[0]-P.lp[0];ay=P.g[1]-P.lp[1];az=P.g[2]-P.lp[2]}
- P.a=[ax,ay,az];P.r=r?[r.alpha||0,r.beta||0,r.gamma||0]:[0,0,0];P.t=now;P.lin=Math.hypot(ax,ay,az);P.rot=Math.hypot(...P.r);check(now)}
-function onOri(e){if(e.beta==null&&e.alpha==null&&e.webkitCompassHeading==null)return;P.o=[e.alpha||0,e.beta||0,e.gamma||0];
- const abs=e.absolute||e.type==='deviceorientationabsolute';
- if(e.webkitCompassHeading!=null)P.h=e.webkitCompassHeading;else if(abs){P.h=(360-P.o[0])%360;P.abs=true}else if(!P.abs)P.h=(360-P.o[0])%360}
-$('txSens').onclick=async()=>{try{
- if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
-  const r=await DeviceMotionEvent.requestPermission();if(typeof DeviceOrientationEvent.requestPermission==='function')await DeviceOrientationEvent.requestPermission();
-  if(r!=='granted'){$('txMsg').textContent='Motion permission denied. Allow it in browser settings.';return}}
- addEventListener('devicemotion',onMotion);addEventListener('ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation',onOri,true);
- P.live=true;$('txSens').disabled=true;$('txSens').textContent='Sensors running';
- try{await navigator.wakeLock.request('screen')}catch(_){}
- if(!window.isSecureContext)$('txMsg').textContent='Not on HTTPS, so sensors may be blocked. Host this page on GitHub Pages.';
-}catch(e){$('txMsg').textContent='Sensor error: '+e.message}};
-setInterval(()=>{if(!P.live||performance.now()-P.t>1500)return;send({k:'s',o:P.o,h:P.h,a:P.a,r:P.r,bat:P.bat,l:P.rtt})},33);
-setInterval(()=>send({k:'p',t:Date.now()}),2000);
-function check(now){
- if(tune){tune.max=Math.max(tune.max,P.lin);$('txSt').textContent='Hold still '+Math.ceil((tune.t0+2500-now)/1000)+'s';
-  if(now-tune.t0>2500){th=clamp(Math.round((tune.max*1.5+.03)*20)/20,.1,12);$('txTh').value=th;$('txThV').textContent=f(th);tune=null}return}
- if(wantArm&&!armed&&now>=armAt)armed=true;if(!armed)return;
- const s=$('txSrc').value,hit=(s!=='gyr'&&P.lin>th)||(s!=='acc'&&P.rot>th*30);
- if(hit&&now-lastAlert>4000){lastAlert=now;sent++;$('txN').textContent=sent;send({k:'alert',v:P.lin});if(navigator.vibrate)navigator.vibrate(120)}}
-$('txTh').oninput=()=>{th=+$('txTh').value;$('txThV').textContent=f(th)};
-$('txTune').onclick=()=>{if(!P.live){$('txMsg').textContent='Start the sensors first.';return}wantArm=false;armed=false;$('txArm').textContent='Arm';tune={t0:performance.now(),max:0}};
-$('txArm').onclick=()=>{if(!P.live){$('txMsg').textContent='Start the sensors first.';return}
- if(wantArm){wantArm=false;armed=false;$('txArm').textContent='Arm';return}
- wantArm=true;armed=false;armAt=performance.now()+$('txDelay').value*1000;$('txArm').textContent='Disarm'};
-$('txTest').onclick=()=>send({k:'alert',v:th});
-setInterval(()=>{if(role!=='tx')return;
- $('txA').textContent=P.live?f(P.lin)+' m/s²':'--';$('txG').textContent=P.live?f(P.rot,1)+' °/s':'--';$('txH').textContent=P.h==null?'--':f(P.h,0)+'°';$('txR').textContent=P.rtt==null?'--':P.rtt+' ms';
- const pct=clamp(P.lin/th*100,0,100);$('txBar').firstChild.style.width=pct+'%';$('txBar').classList.toggle('hot',pct>=100);
- if(tune)return;const now=performance.now();
- $('txSt').textContent=armed?'ARMED':wantArm?'Arming in '+Math.max(1,Math.ceil((armAt-now)/1000))+'s':'Disarmed'},200);
-/* ===== V2 UPGRADE: true orientation, sharp 3D, views, recording ===== */
-const qEuler=(a,b,g)=>{const x=b*RD/2,y=g*RD/2,z=a*RD/2,cX=Math.cos(x),cY=Math.cos(y),cZ=Math.cos(z),sX=Math.sin(x),sY=Math.sin(y),sZ=Math.sin(z);
- return[cX*cY*cZ-sX*sY*sZ,sX*cY*cZ-cX*sY*sZ,cX*sY*cZ+sX*cY*sZ,cX*cY*sZ+sX*sY*cZ]};
-/* horizontal direction the phone points, stable both flat and upright */
-const facing=([w,x,y,z])=>[2*(x*y-w*z)-2*(x*z+w*y), 1-2*(x*x+z*z)-2*(y*z-w*x)];
+$('go').onclick=()=>{peer?.destroy();say('connecting...');peer=new Peer();
+ peer.on('open',()=>{conn=peer.connect('kenzii-'+$('code').value.trim().toUpperCase(),{reliable:true});
+  conn.on('open',()=>say('linked'));conn.on('data',onPhone);conn.on('close',()=>say('laptop lost, tap CONNECT'))});
+ peer.on('call',c=>{if(c.peer!==conn?.peer)return c.close();c.answer();c.on('stream',s=>$('scr').srcObject=s)});
+ peer.on('error',e=>say('error: '+e.type))};
 
-/* ---- phone: smooth pose from gyro, compass handled separately ---- */
-function onOri(e){
- if(e.alpha==null&&e.beta==null)return;
- const o=[e.alpha||0,e.beta||0,e.gamma||0];
- if(e.webkitCompassHeading!=null)P.h=e.webkitCompassHeading;
- else if(e.type==='deviceorientationabsolute'||e.absolute){const[x,y]=facing(qEuler(...o));P.h=(Math.atan2(x,y)/RD+360)%360}
- if(e.type==='deviceorientation')P.o=o;
-}
-addEventListener('deviceorientation',onOri,true);
-addEventListener('deviceorientationabsolute',onOri,true);
+$('sens').onclick=async()=>{
+ if(started)return;
+ if(window.DeviceMotionEvent?.requestPermission){if(await DeviceMotionEvent.requestPermission()!=='granted')return say('motion denied');await DeviceOrientationEvent.requestPermission()}
+ started=true;
+ addEventListener('deviceorientation',e=>{if(e.beta!=null)o=[e.alpha||0,e.beta,e.gamma||0]});
+ addEventListener('devicemotion',e=>{const a=e.acceleration;if(!a||a.x==null)return;acc=Math.hypot(a.x,a.y,a.z);
+  const now=Date.now();if(armedAt&&now>armedAt&&acc>+$('th').value&&now-lastAlert>4000){lastAlert=now;send({k:'alert',v:acc})}});
+ setInterval(()=>{if(o)send({k:'s',o,a:acc,bat})},50);
+ navigator.wakeLock?.request('screen').catch(()=>{});say('sensors running')};
 
-/* ---- laptop: alignment + quaternion smoothing ---- */
-let raw=null,yaw0=0,aligned=false,shown=[1,0,0,0],last=0,rec=null;
-function align(){if(!raw)return;const[x,y]=facing(qEuler(...raw));yaw0=Math.atan2(-x,y);aligned=true}
+async function startCam(){
+ if(!conn?.open)return say('connect first');
+ try{cam?.getTracks().forEach(t=>t.stop());call?.close();torch=false;
+  cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:face},audio:true});
+  call=peer.call(conn.peer,cam);$('sign').hidden=false}catch(e){note('camera: '+e.message)}}
+$('camB').onclick=startCam;
+$('arm').onclick=()=>{armedAt=armedAt?0:Date.now()+5000;$('arm').textContent=armedAt?'DISARM':'ARM ALARM'};
+$('msg').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){send({k:'msg',v:e.target.value});e.target.value=''}};
 
-const baseRx=onRx;
-onRx=m=>{baseRx(m);if(m.k!=='s')return;raw=m.o.slice();if(!aligned)align();
- if(rec)rec.push([Date.now(),...m.o,...m.a,...m.r,m.h??''].join(','))};
+function stop(){clearInterval(loop);$('cover').hidden=true;navigator.vibrate?.(0)}
+$('cover').onclick=stop;
+function cover(bg,text=''){stop();const c=$('cover');c.style.background=bg;c.textContent=text;c.hidden=false}
+async function onPhone({k,v}){
+ if(k==='msg'){const d=document.createElement('div');d.textContent='[laptop] '+v;$('inbox').prepend(d);beep(900,.15)}
+ if(k==='say')speechSynthesis.speak(new SpeechSynthesisUtterance(v));
+ if(k==='buzz')navigator.vibrate?.(500);
+ if(k==='find'||k==='ring'){cover('#300','TAP TO STOP');loop=setInterval(()=>{beep(1500,.3,.4);navigator.vibrate?.(200)},500)}
+ if(k==='light')cover('#fff');
+ if(k==='black')cover('#000');
+ if(k==='clock'){cover('#000');loop=setInterval(()=>$('cover').textContent=new Date().toLocaleTimeString(),500)}
+ if(k==='stop')stop();
+ if(k==='arm')$('arm').click();
+ if(k==='flip'){face=face==='user'?'environment':'user';startCam()}
+ if(k==='torch'){const t=cam?.getVideoTracks()[0];
+  if(!t?.getCapabilities?.().torch)return note('torch: start the back camera, or not supported');
+  try{await t.applyConstraints({advanced:[{torch:!torch}]});torch=!torch;note('torch '+(torch?'on':'off'))}catch(e){note('torch: '+e.message)}}
+ if(k==='gps')navigator.geolocation.getCurrentPosition(p=>send({k:'gps',lat:p.coords.latitude,lon:p.coords.longitude}),e=>note('gps: '+e.message))}
 
-const baseDraw=drawPhone;
-drawPhone=now=>{
- if(raw&&now-R.t<1500){
-  const[w,x,y,z]=qEuler(...raw),c=Math.cos(-yaw0/2),s=Math.sin(-yaw0/2);
-  let t=[c*w-s*z,c*x-s*y,c*y+s*x,c*z+s*w];
-  if(t.reduce((n,v,i)=>n+v*shown[i],0)<0)t=t.map(v=>-v);
-  const k=1-Math.exp(-(now-last)/45);
-  shown=shown.map((v,i)=>v+(t[i]-v)*k);
-  const len=Math.hypot(...shown);shown=shown.map(v=>v/len);
-  const[qw,qx,qy,qz]=shown,sb=clamp(2*(qy*qz+qw*qx),-1,1);
-  let a,g;
-  if(Math.abs(sb)<.9999){a=Math.atan2(-2*(qx*qy-qw*qz),1-2*(qx*qx+qz*qz));g=Math.atan2(-2*(qx*qz-qw*qy),1-2*(qx*qx+qy*qy))}
-  else{a=Math.atan2(2*(qx*qy+qw*qz),1-2*(qy*qy+qz*qz));g=0}
-  const b=Math.asin(sb);
-  R.o=[(a/RD+360)%360,b/RD,g/RD];R.yaw=0;R.pa=R.o[0];R.pb=b;R.pg=g;
-  R.el=(+view.value-.55*.08)/.92;
- }
- last=now;baseDraw(now);
-};
-
-/* ---- sharper, bigger 3D canvas ---- */
-const baseFit=fit;
-fit=cv=>{if(cv.id!=='c3d')return baseFit(cv);
- const d=Math.min(3,Math.max(2,devicePixelRatio||1)),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);
- if(!w||!h)return null;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
- return{w,h,d,c:cv.getContext('2d')}};
-$('c3d').style.height='min(640px,80vh)';
-
-/* ---- new controls ---- */
-const view=document.createElement('select');
-view.setAttribute('aria-label','Camera view');
-[['My view',.85],['Top down',1.5],['Front',0]].forEach(([n,v])=>view.add(new Option(n,v)));
-const btn=(text,fn)=>{const b=document.createElement('button');b.className='s';b.textContent=text;b.onclick=()=>fn(b);$('yaw').parentNode.append(b)};
-$('yaw').textContent='Align to me';$('yaw').onclick=align;
-$('yaw').parentNode.append(view);
-btn('Full screen',()=>$('c3d').requestFullscreen?.());
-btn('Record data',b=>{
- if(!rec){rec=['time,alpha,beta,gamma,ax,ay,az,ra,rb,rg,heading'];b.textContent='Stop and save';return}
- const u=URL.createObjectURL(new Blob([rec.join('\n')],{type:'text/csv'})),l=document.createElement('a');
- l.href=u;l.download='phone-data.csv';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);rec=null;b.textContent='Record data'});
-/* ===== KENZII PHONE LINK V3 ===== */
-const card=(parent,html)=>{const d=document.createElement('div');d.className='card wide';d.innerHTML=html;parent.append(d);return d};
-card($('rx').querySelector('.grid'),`<h2>KENZII control centre</h2>
-<video id="kCam" autoplay playsinline muted style="width:100%;max-height:420px;background:#000;border-radius:10px"></video>
-<div class="row" id="kBtns"></div>
-<div class="row"><input type="text" id="kMsgL" placeholder="Message to phone"></div>
-<div class="kv"><span>Posture</span><b id="kPos">--</b><span>Tilt from flat</span><b id="kTilt">--</b><span>Steps (estimate)</span><b id="kStep">0</b><span>Shakes</span><b id="kShake">0</b><span>Peak movement</span><b id="kPeak">0</b></div>
-<div id="kFeed"></div>`);
-card($('tx'),`<h2>KENZII tools</h2><div class="row"><button id="kStart">Start camera and mic</button><input type="file" id="kFile" aria-label="Send file to laptop"></div>
-<div class="row"><input type="text" id="kMsgP" placeholder="Message to laptop, then press Enter"></div>
-<video id="kScr" autoplay playsinline muted controls style="width:100%;margin-top:10px"></video><div id="kInbox"></div>`);
-
-const feed=(box,text,url,name)=>{const d=document.createElement('div');d.textContent=text+' ';
- if(url){const a=document.createElement('a');a.href=url;a.textContent='Open';a.style.color='#ffd54a';a.target='_blank';if(name)a.download=name;d.append(a)}$(box).prepend(d)};
-const cmd=(c,v)=>{if(conn&&conn.open)conn.send({k:'cmd',c,v});else log('No phone linked')};
-const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-const add=(text,fn)=>{const b=document.createElement('button');b.className='s';b.textContent=text;b.onclick=()=>fn(b);$('kBtns').append(b)};
-
-/* laptop buttons */
-let vrec=null,screenS=null,steps=0,shakes=0,peak=0,stepAt=0,shakeAt=0;
-add('Flip camera',()=>cmd('flip'));
-add('Listen to mic',b=>{const v=$('kCam');v.muted=!v.muted;b.textContent=v.muted?'Listen to mic':'Mute mic'});
-add('Snapshot',()=>{const v=$('kCam');if(!v.videoWidth)return log('No camera yet');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(x=>save(x,'kenzii-photo.png'))});
-add('Record video',b=>{if(vrec){vrec.stop();vrec=null;b.textContent='Record video';return}const s=$('kCam').srcObject;if(!s)return log('No camera yet');
- const parts=[],r=vrec=new MediaRecorder(s);r.ondataavailable=e=>parts.push(e.data);r.onstop=()=>save(new Blob(parts,{type:r.mimeType}),'kenzii-video.'+(r.mimeType.includes('mp4')?'mp4':'webm'));r.start();b.textContent='Stop recording'});
-add('Share my screen',async()=>{if(!conn||!conn.open)return log('No phone linked');try{screenS=await navigator.mediaDevices.getDisplayMedia({video:true});peer.call(conn.peer,screenS)}catch(e){log('Screen share: '+e.message)}});
-add('Find phone',()=>cmd('find'));
-add('Buzz',()=>cmd('buzz'));
-add('Torch',()=>cmd('torch'));
-add('Arm / disarm',()=>cmd('arm'));
-add('Speak message',()=>cmd('say',$('kMsgL').value));
-add('Send message',()=>{cmd('msg',$('kMsgL').value);$('kMsgL').value=''});
-add('Get location',()=>cmd('gps'));
-add('Save 3D picture',()=>$('c3d').toBlob(x=>save(x,'kenzii-3d.png')));
-
-const baseStart=startRx;
-startRx=()=>{baseStart();peer.on('call',c=>{if(!conn||c.peer!==conn.peer)return c.close();c.answer();c.on('stream',s=>$('kCam').srcObject=s)})};
-
-const rx2=onRx;
-onRx=m=>{rx2(m);
- if(m.k==='msg')feed('kFeed','Phone: '+m.v);
- if(m.k==='file')feed('kFeed','File: '+m.n,URL.createObjectURL(new Blob([m.d])),m.n);
- if(m.k==='gps')feed('kFeed','Location (±'+Math.round(m.acc)+' m)','https://maps.google.com/?q='+m.lat+','+m.lon);
- if(m.k!=='s')return;
- const[w,x,y,z]=qEuler(...m.o),nz=1-2*(x*x+y*y),top=2*(y*z+w*x),side=2*(x*z-w*y),g=Math.hypot(...m.a),t=Date.now();
- $('kPos').textContent=nz>.85?'Flat, screen up':nz<-.85?'Face down':top>.7?'Upright':top<-.7?'Upside down':Math.abs(side)>.7?'Landscape':'Tilted';
- $('kTilt').textContent=f(Math.acos(clamp(nz,-1,1))/RD,0)+'°';
- if(g>1.8&&g<8&&t-stepAt>400){stepAt=t;$('kStep').textContent=++steps}
- if(g>12&&t-shakeAt>800){shakeAt=t;$('kShake').textContent=++shakes}
- peak=Math.max(peak,g);$('kPeak').textContent=f(peak)+' m/s²'};
-
-/* phone side */
-let cam=null,facingMode='environment',camCall=null,torch=false;
-async function startCam(){try{
- if(!txConn||!txConn.open)return $('txMsg').textContent='Connect to the laptop first.';
- cam?.getTracks().forEach(t=>t.stop());camCall?.close();torch=false;
- cam=await navigator.mediaDevices.getUserMedia({video:{facingMode,width:{ideal:1280}},audio:true});
- camCall=txPeer.call(txTarget,cam);
-}catch(e){$('txMsg').textContent='Camera: '+e.message}}
-$('kStart').onclick=()=>{initAudio();startCam()};
-addEventListener('pointerdown',()=>{if(role==='tx')initAudio()},{once:true});
-
-function onCmd(m){if(m.k!=='cmd')return;const v=m.v;
- if(m.c==='flip'){facingMode=facingMode==='user'?'environment':'user';startCam()}
- if(m.c==='find'){navigator.vibrate?.([500,200,500,200,500]);if(AC){AC.resume();for(let i=0;i<10;i++)tone(i%2?900:1500,AC.currentTime+i*.3,.28)}}
- if(m.c==='buzz')navigator.vibrate?.(400);
- if(m.c==='torch'){torch=!torch;cam?.getVideoTracks()[0].applyConstraints({advanced:[{torch}]}).catch(()=>$('txMsg').textContent='Torch not supported')}
- if(m.c==='arm')$('txArm').click();
- if(m.c==='say')speechSynthesis.speak(new SpeechSynthesisUtterance(v));
- if(m.c==='msg')feed('kInbox','Laptop: '+v);
- if(m.c==='gps')navigator.geolocation.getCurrentPosition(p=>send({k:'gps',lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}),e=>send({k:'msg',v:'Location: '+e.message}),{enableHighAccuracy:true})}
-
-const baseLink=link;
-link=()=>{baseLink();txConn.on('data',onCmd)};
-$('txGo').onclick=()=>{txConnect();txPeer?.on('call',c=>{if(c.peer!==txTarget)return c.close();c.answer();c.on('stream',s=>$('kScr').srcObject=s)})};
-$('kMsgP').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){send({k:'msg',v:e.target.value});e.target.value=''}};
-$('kFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;if(file.size>1e7)return $('txMsg').textContent='Keep files under 10 MB.';send({k:'file',n:file.name,d:await file.arrayBuffer()})};
-/* ===== KENZII PHONE LINK V4 + V5 ===== */
-{
-const panel=(where,title)=>{const d=document.createElement('div');d.className='card wide';d.innerHTML='<h2>'+title+'</h2><div class="row"></div>';where.append(d);return d.lastChild};
-const B=(box,text,fn)=>{const b=document.createElement('button');b.className='s';b.textContent=text;b.onclick=()=>fn(b);box.append(b);return b};
-const grid=$('rx').querySelector('.grid'),A=panel(grid,'KENZII camera and safety'),C=panel(grid,'KENZII remote and tools');
-const info=document.createElement('p');info.className='note';C.after(info);
-const vid=$('kCam'),on={},start=Date.now();let zoom=1,turn=0,mir=1,lapse,prev,base=null,head=null,up=[0,0,1],heading=null,data=0,lost=false,low=false,maxTilt=0,memo,voice,cool={};
-const once=(key,msg,v=0)=>{if(Date.now()-(cool[key]||0)<8000)return;cool[key]=Date.now();alarm(v);$('flM').textContent=msg;log(msg);if(on.auto)shot()};
-const shot=()=>{if(!vid.videoWidth)return;const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);c.toBlob(x=>save(x,'kenzii-'+Date.now()+'.png'))};
-const tf=()=>vid.style.transform=`scale(${zoom*mir},${zoom}) rotate(${turn}deg)`;
-const toggle=(box,key,text,fn)=>B(box,text+': off',b=>{on[key]=!on[key];b.textContent=text+': '+(on[key]?'on':'off');fn?.(on[key])});
-
-/* 1-10: camera */
-toggle(A,'night','Night boost',v=>vid.style.filter=v?'brightness(1.8) contrast(1.3) grayscale(1)':'');
-B(A,'Mirror',()=>{mir*=-1;tf()});
-B(A,'Rotate',()=>{turn=(turn+90)%360;tf()});
-B(A,'Zoom',()=>{zoom=zoom>=3?1:zoom+.5;tf()});
-B(A,'Picture in picture',()=>vid.requestPictureInPicture?.().catch(e=>log(e.message)));
-B(A,'Camera full screen',()=>vid.requestFullscreen?.());
-toggle(A,'motion','Camera motion alarm');
-toggle(A,'auto','Photo on alarm');
-toggle(A,'lapse','Timelapse 10 s',v=>{clearInterval(lapse);if(v)lapse=setInterval(shot,10000)});
-toggle(A,'privacy','Privacy blur',v=>vid.style.opacity=v?.05:1);
-
-/* 11-20: monitoring */
-toggle(A,'tilt','Tilt alarm',()=>base=up);
-toggle(A,'compass','Heading alarm',()=>head=heading);
-toggle(A,'drop','Impact alarm');
-toggle(A,'quiet','Face down silences');
-toggle(A,'batt','Low battery warning');
-toggle(A,'lost','Lost link alarm');
-B(A,'Export log',()=>save(new Blob([[...$('log').children].map(x=>x.textContent).join('\n')]),'kenzii-log.txt'));
-B(A,'Session report',()=>save(new Blob([`KENZII PHONE LINK\nMinutes: ${((Date.now()-start)/60000).toFixed(1)}\nAlerts: ${R.alerts}\nMax tilt: ${maxTilt.toFixed(0)} deg`]),'kenzii-report.txt'));
-B(A,'Record voice memo',b=>{if(memo){memo.stop();memo=null;b.textContent='Record voice memo';return}const t=vid.srcObject?.getAudioTracks();if(!t?.length)return log('Start the phone mic first');
- const parts=[],r=memo=new MediaRecorder(new MediaStream(t));r.ondataavailable=e=>parts.push(e.data);r.onstop=()=>save(new Blob(parts,{type:r.mimeType}),'kenzii-memo.'+(r.mimeType.includes('mp4')?'m4a':'webm'));r.start();b.textContent='Stop and save memo'});
-toggle(A,'keys','Keyboard shortcuts');
-
-/* 21-30: remote control */
-B(C,'Screen light',()=>cmd('light','#fff'));
-B(C,'Red light',()=>cmd('light','#f00'));
-B(C,'SOS strobe',()=>cmd('sos'));
-B(C,'Phone countdown 60 s',()=>cmd('count',60));
-B(C,'Arm in 1 minute',()=>setTimeout(()=>cmd('arm'),60000));
-B(C,'Device info',()=>cmd('info'));
-B(C,'Send link',()=>cmd('url',$('kMsgL').value));
-B(C,'Send clipboard',async()=>{try{cmd('msg',await navigator.clipboard.readText())}catch(_){log('Clipboard blocked')}});
-B(C,'Morse vibrate',()=>cmd('morse',$('kMsgL').value));
-B(C,'Clear phone screen',()=>cmd('clear'));
-
-/* 31-40: interface */
-['OK','Call me','Coming now'].forEach(t=>B(C,t,()=>cmd('msg',t)));
-B(C,'Voice commands',()=>{const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return log('Voice needs Chrome or Edge');if(voice)return;
- voice=new S();voice.onresult=e=>{const s=e.results[0][0].transcript.toLowerCase();log('Heard: '+s);for(const[w,c]of[['find','find'],['torch','torch'],['flip','flip'],['light','light'],['arm','arm']])if(s.includes(w)){cmd(c,'#fff');break}};voice.onend=()=>voice=null;voice.start()});
-const theme=v=>document.body.style.filter=v?'invert(.92) hue-rotate(180deg)':'';
-toggle(C,'light','Light theme',theme);
-const col=document.createElement('input');col.type='color';col.value='#ffb833';col.setAttribute('aria-label','Accent colour');C.append(col);
-const paint=v=>document.documentElement.style.setProperty('--ac',v);
-col.oninput=()=>{paint(col.value);try{localStorage.kenziiAc=col.value}catch(_){}};
-try{if(localStorage.kenziiAc)paint(col.value=localStorage.kenziiAc)}catch(_){}
-
-addEventListener('keydown',e=>{if(!on.keys||/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='s')shot();if(k==='f')cmd('find');if(k==='t')cmd('torch');if(k==='escape')dismiss()});
-
-const rx3=onRx;
-onRx=m=>{rx3(m);if(m.k==='panic')once('panic','PANIC button pressed on phone');if(m.k!=='s')return;data=Date.now();lost=false;
- const[w,x,y,z]=qEuler(...m.o);up=[2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)];heading=m.h;
- const ang=v=>Math.acos(clamp(v[0]*up[0]+v[1]*up[1]+v[2]*up[2],-1,1))/RD,g=Math.hypot(...m.a);
- maxTilt=Math.max(maxTilt,ang([0,0,1]));
- if(on.tilt&&base&&ang(base)>25)once('tilt','Phone was tilted',g);
- if(on.compass&&head!=null&&m.h!=null&&Math.abs((m.h-head+540)%360-180)>30)once('head','Phone was turned',g);
- if(on.drop&&g>25)once('drop','Hard impact or drop',g);
- if(on.quiet&&up[2]<-.85)dismiss();
- if(on.batt&&m.bat!=null&&m.bat<.2&&!low){low=true;once('batt','Phone battery is below 20%')}
- info.textContent=`Activity: ${g<.3?'Still':g<4?'Moving':'Shaking'}. Link: ${m.l==null?'measuring':m.l<100?'good':m.l<300?'fair':'weak'}. Level: ${ang([0,0,1]).toFixed(1)}°. Session: ${Math.floor((Date.now()-start)/60000)} min.`};
-setInterval(()=>{if(on.lost&&data&&!lost&&Date.now()-data>5000){lost=true;once('lost','Lost the phone link')}
- if(!on.motion||!vid.videoWidth){prev=null;return}
- const c=document.createElement('canvas');c.width=64;c.height=48;const x=c.getContext('2d');x.drawImage(vid,0,0,64,48);const d=x.getImageData(0,0,64,48).data;
- if(prev){let s=0;for(let i=0;i<d.length;i+=4)s+=Math.abs(d[i+1]-prev[i+1]);if(s/3072>12)once('cam','Camera saw movement')}prev=d},500);
-
-/* phone side */
-const tools=panel($('tx'),'KENZII emergency');B(tools,'PANIC: alert laptop',()=>send({k:'panic'}));
-const cover=document.createElement('div');cover.style.cssText='position:fixed;inset:0;z-index:99;display:none;place-items:center;font:700 4rem system-ui';document.body.append(cover);
-let tick;const off=()=>{clearInterval(tick);cover.style.display='none';cover.textContent=''};cover.onclick=off;
-const show=c=>{off();cover.style.background=c;cover.style.display='grid'};
-const cmd3=onCmd;
-onCmd=m=>{cmd3(m);if(m.k!=='cmd')return;const v=m.v;
- if(m.c==='light')show(v);
- if(m.c==='sos'){show('#fff');const p='10101000111011101110001010100000000';let i=0;tick=setInterval(()=>cover.style.background=p[i++%p.length]==='1'?'#fff':'#000',200)}
- if(m.c==='count'){let n=v;show('#000');cover.textContent=n;tick=setInterval(()=>{cover.textContent=--n;if(n<=0){clearInterval(tick);navigator.vibrate?.(800)}},1000)}
- if(m.c==='info')send({k:'msg',v:`Screen ${screen.width}x${screen.height}, network ${navigator.connection?.effectiveType||'unknown'}, language ${navigator.language}`});
- if(m.c==='url'&&/^https?:\/\//i.test(v))feed('kInbox','Link from laptop:',v);
- if(m.c==='morse'){const M='.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..'.split(' '),p=[];
-  for(const ch of v.toUpperCase().slice(0,12))for(const s of M[ch.charCodeAt(0)-65]||'')p.push(s==='.'?100:300,150);navigator.vibrate?.(p)}
- if(m.c==='clear')off()};
-}
-})();
+/* ---- matrix rain ---- */
+const rc=$('rain'),rx=rc.getContext('2d');let drops=[];
+rc.hidden=matchMedia('(prefers-reduced-motion:reduce)').matches;
+setInterval(()=>{if(rc.width!==innerWidth||rc.height!==innerHeight){rc.width=innerWidth;rc.height=innerHeight;drops=Array(Math.ceil(innerWidth/16)).fill(0)}
+ rx.fillStyle='rgba(0,0,0,.15)';rx.fillRect(0,0,rc.width,rc.height);rx.fillStyle='#2bff6a';
+ drops.forEach((y,i)=>{rx.fillText(Math.random()<.5?'0':'1',i*16,y);drops[i]=y>rc.height&&Math.random()>.97?0:y+16})},70);
 </script>
 </body>
 </html>
