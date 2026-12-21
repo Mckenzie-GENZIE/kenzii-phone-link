@@ -8,24 +8,32 @@
 :root{--c:#2bff6a}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;padding:12px;background:#000;color:#b8ffc9;font:14px ui-monospace,Consolas,monospace}
-main{max-width:1200px;margin:auto}h1{color:var(--c);text-shadow:0 0 10px var(--c)}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+main{max-width:1300px;margin:auto}h1{color:var(--c);text-shadow:0 0 10px var(--c)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .box{border:1px solid var(--c);padding:12px;background:#010a03;min-width:0}
-.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
 button,input{font:inherit;background:#001a08;color:var(--c);border:1px solid var(--c);padding:10px}
 input{flex:1;min-width:0}button:hover{background:var(--c);color:#000}
-#out{height:300px;overflow:auto;white-space:pre-wrap;color:var(--c)}
-video{width:100%;max-height:340px;background:#000;border:1px solid #145c2c}
-#stage{height:460px;display:grid;place-items:center;perspective:1500px;overflow:hidden}
+#out{height:330px;overflow:auto;white-space:pre-wrap;color:var(--c)}
+video{width:100%;max-height:380px;border:1px solid #145c2c}
+canvas.g{width:100%;border:1px solid #145c2c}
+#cmp{display:block;width:220px;margin:auto}
+#data{white-space:pre-line}
+#stage{height:480px;display:grid;place-items:center;perspective:1600px;overflow:hidden;background:radial-gradient(#06240f,#000 70%)}
 #ph,#ph div{position:absolute;transform-style:preserve-3d}
-#ph{width:170px;height:350px}
-#ph div{inset:0;border:3px solid var(--c);border-radius:26px;backface-visibility:hidden;display:grid;place-items:center;text-align:center;font-size:22px}
-#ph .f{background:#032b10;transform:translateZ(8px)}
-#ph .b{background:#222;transform:rotateY(180deg) translateZ(8px)}
-#ph .e{backface-visibility:visible;background:#0b5a24}
+#ph{width:180px;height:370px}
+#ph>div{inset:0;border-radius:30px}
+#ph .e{background:#4b5563}
+#ph .f,#ph .b{backface-visibility:hidden;border:5px solid #111;text-align:center}
+#ph .f{transform:translateZ(9px);background:linear-gradient(160deg,#021b0a,#0a5a27);padding-top:60px}
+#ph .b{transform:rotateY(180deg) translateZ(9px);background:linear-gradient(160deg,#9ca3af,#374151)}
+#clock{font-size:42px;color:#fff}
+#ph .isle{left:60px;top:10px;width:50px;height:16px;background:#000;border-radius:9px}
+#ph .lens{width:34px;height:34px;left:16px;border-radius:50%;background:radial-gradient(#334 20%,#000 60%);border:4px solid #d1d5db}
 #sign{background:#c00;color:#fff;padding:12px;text-align:center}
 #cover{position:fixed;inset:0;z-index:9;display:grid;place-items:center;font-size:2rem;text-align:center}
 #rain{position:fixed;inset:0;pointer-events:none;opacity:.12;z-index:8}
+.alarm{animation:fl .4s steps(2) infinite}@keyframes fl{50%{background:#600}}
 </style>
 </head>
 <body>
@@ -37,14 +45,27 @@ video{width:100%;max-height:340px;background:#000;border:1px solid #145c2c}
 
 <section id="lap" class="grid" hidden>
  <div class="box">
-  <div id="stage"><div id="ph"><div class="e"></div><div class="f">KENZII<br>▲ TOP</div><div class="b">◉◉<br>BACK</div></div></div>
-  <div id="data">waiting for sensors...</div>
+  <div class="row"><button data-t="t3d">3D PHONE</button><button data-t="tsen">SENSORS</button><button data-t="tcam">CAMERA</button></div>
+  <div id="t3d" class="tab">
+   <div id="stage"><div id="ph">
+    <div class="e"></div>
+    <div class="f"><div class="isle"></div><div style="position:static"><span id="clock"></span><br>KENZII<br><span id="batt"></span></div></div>
+    <div class="b"><div class="lens" style="top:18px"></div><div class="lens" style="top:66px"></div></div>
+   </div></div>
+   <div class="row" id="views"></div>
+  </div>
+  <div id="tsen" class="tab" hidden>
+   <canvas id="cmp" width="440" height="440"></canvas>
+   <p>acceleration (x y z)</p><canvas id="gA" class="g" width="900" height="200"></canvas>
+   <p>rotation (x y z)</p><canvas id="gR" class="g" width="900" height="200"></canvas>
+  </div>
+  <div id="tcam" class="tab" hidden><video id="cam" autoplay playsinline muted></video></div>
+  <p id="data">waiting for sensors...</p>
  </div>
  <div class="box">
   <div id="out"></div>
   <div class="row">kenzii@link:~$ <input id="cli" placeholder="type help"></div>
   <div class="row" id="btns"></div>
-  <video id="cam" autoplay playsinline muted></video>
  </div>
 </section>
 
@@ -53,7 +74,7 @@ video{width:100%;max-height:340px;background:#000;border:1px solid #145c2c}
  <div class="box">
   <div class="row"><input id="code" placeholder="code from laptop"><button id="go">CONNECT</button></div>
   <div class="row"><button id="sens">START SENSORS</button><button id="camB">START CAMERA</button><button id="arm">ARM ALARM</button></div>
-  <div class="row">sensitivity <input id="th" type="range" min="0.3" max="8" step="0.1" value="1.5"></div>
+  <div class="row">alarm threshold <input id="th" type="range" min="0.3" max="8" step="0.1" value="1.5"></div>
   <div class="row"><input id="msg" placeholder="message, press Enter"></div>
   <video id="scr" autoplay playsinline muted controls></video>
   <div id="inbox"></div>
@@ -65,110 +86,140 @@ video{width:100%;max-height:340px;background:#000;border:1px solid #145c2c}
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=i=>document.getElementById(i),RD=Math.PI/180;
-let peer,conn,AC,sound=true,role,loop;
+let peer,conn,AC,sound=true,loop;
 const say=t=>$('st').textContent=t;
 const send=m=>{if(conn&&conn.open)conn.send(m)};
+const button=(box,text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;$(box).append(b)};
 
-/* ---- sound ---- */
+/* sound */
+const audio=()=>{AC=AC||new AudioContext();AC.resume()};
 function beep(f=1200,d=.04,v=.05){if(!AC||!sound)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
-addEventListener('pointerdown',()=>{AC=AC||new AudioContext();AC.resume()});
-addEventListener('keydown',()=>{AC=AC||new AudioContext();beep(700+Math.random()*800,.02,.02)});
+addEventListener('pointerdown',audio);
+addEventListener('keydown',()=>{audio();beep(700+Math.random()*800,.02,.02)});
 addEventListener('click',e=>{if(e.target.tagName==='BUTTON')beep()});
 
-/* ---- terminal ---- */
+/* terminal */
 function print(s){const d=document.createElement('div');$('out').append(d);let i=0;
  const t=setInterval(()=>{d.textContent=s.slice(0,i+=3);$('out').scrollTop=1e9;beep(2400,.005,.008);if(i>=s.length)clearInterval(t)},15)}
 
-/* ---- laptop ---- */
-let q=null,shown=[1,0,0,0],yaw=0,el=55,rec=null,alarmT=null;
+/* laptop */
+let q=null,shown=[1,0,0,0],yaw=0,el=55,rec=null,log=null,alarmT=null,guard=false,peak=0,shakes=0,lastShake=0;
+const hist={gA:[],gR:[]};
 function rot(v,[w,x,y,z]){const[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);
  return[a+w*tx+y*tz-z*ty,b+w*ty+z*tx-x*tz,c+w*tz+x*ty-y*tx]}
 function quat(a,b,g){const x=b*RD/2,y=g*RD/2,z=a*RD/2,cx=Math.cos(x),cy=Math.cos(y),cz=Math.cos(z),sx=Math.sin(x),sy=Math.sin(y),sz=Math.sin(z);
  return[cx*cy*cz-sx*sy*sz,sx*cy*cz-cx*sy*sz,cx*sy*cz+sx*cy*sz,cx*cy*sz+sx*sy*cz]}
 function align(){if(!q)return;const[x,y]=rot([0,1,-1],q);yaw=Math.atan2(-x,y)}
 function draw(){
- const t=q||[1,0,0,0],sign=t.reduce((n,v,i)=>n+v*shown[i],0)<0?-1:1;
- shown=shown.map((v,i)=>v+(t[i]*sign-v)*.3);
+ const t=q||[1,0,0,0],sg=t.reduce((n,v,i)=>n+v*shown[i],0)<0?-1:1;
+ shown=shown.map((v,i)=>v+(t[i]*sg-v)*.3);
  const len=Math.hypot(...shown);shown=shown.map(v=>v/len);
  const c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el*RD),se=Math.sin(el*RD);
- const m=[[1,0,0],[0,-1,0],[0,0,1]].map(axis=>{const[x,y,z]=rot(axis,shown),X=c*x+s*y,Y=-s*x+c*y;return[X,-Y*se-z*ce,-Y*ce+z*se,0]});
+ const m=[[1,0,0],[0,-1,0],[0,0,1]].map(ax=>{const[x,y,z]=rot(ax,shown),X=c*x+s*y,Y=-s*x+c*y;return[X,-Y*se-z*ce,-Y*ce+z*se,0]});
  $('ph').style.transform='matrix3d('+[...m.flat(),0,0,0,1].join(',')+')';
+ $('clock').textContent=new Date().toTimeString().slice(0,5);
  requestAnimationFrame(draw)}
-
-function onLap(m){
- if(m.k==='s'){const first=!q;q=quat(...m.o);if(first)align();
-  $('data').textContent=`alpha ${m.o[0].toFixed(0)}  beta ${m.o[1].toFixed(0)}  gamma ${m.o[2].toFixed(0)} | accel ${m.a.toFixed(2)} | battery ${m.bat==null?'--':Math.round(m.bat*100)+'%'}`}
- if(m.k==='msg')print('[phone] '+m.v);
- if(m.k==='alert'){print('[!!] DISTURBANCE '+m.v.toFixed(2)+' m/s2. Type ok to silence');clearInterval(alarmT);alarmT=setInterval(()=>beep(1500,.2,.2),400)}
- if(m.k==='gps')print(`[gps] https://maps.google.com/?q=${m.lat},${m.lon}`)}
+function graph(id,v){const h=hist[id];h.push(v);if(h.length>150)h.shift();
+ const c=$(id).getContext('2d'),max=Math.max(1,...h.flat().map(Math.abs));c.clearRect(0,0,900,200);c.lineWidth=3;
+ ['#f55','#2bff6a','#4af'].forEach((col,k)=>{c.strokeStyle=col;c.beginPath();h.forEach((p,i)=>c[i?'lineTo':'moveTo'](i*6,100-p[k]/max*90));c.stroke()});
+ c.fillStyle='#b8ffc9';c.font='22px monospace';c.fillText(max.toFixed(1),6,24)}
+function compass(h){const c=$('cmp').getContext('2d');c.clearRect(0,0,440,440);c.save();c.translate(220,220);c.strokeStyle='#2bff6a';c.lineWidth=4;
+ c.beginPath();c.arc(0,0,200,0,7);c.stroke();c.rotate(-h*RD);c.font='40px monospace';c.textAlign='center';
+ ['N','E','S','W'].forEach((n,i)=>{c.fillStyle=i?'#2bff6a':'#f55';c.fillText(n,0,-150);c.rotate(Math.PI/2)});c.restore();
+ c.fillStyle='#fff';c.font='40px monospace';c.textAlign='center';c.fillText(Math.round(h)+'°',220,232);c.fillRect(216,4,8,34)}
 
 const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
+function record(){const s=$('cam').srcObject;if(!s)return print('no camera');
+ const parts=[],r=rec=new MediaRecorder(s);r.ondataavailable=e=>parts.push(e.data);
+ r.onstop=()=>{rec=null;save(new Blob(parts,{type:r.mimeType}),'kenzii-'+Date.now()+(r.mimeType.includes('mp4')?'.mp4':'.webm'));print('video saved')};r.start();print('recording...')}
+function alert_(v){print('[!!] DISTURBANCE '+v.toFixed(2)+' m/s2, type ok to silence');document.body.classList.add('alarm');
+ clearInterval(alarmT);alarmT=setInterval(()=>beep(1500,.2,.2),400);
+ if(guard&&!rec){record();const r=rec;setTimeout(()=>{if(r&&r.state!=='inactive')r.stop()},20000)}}
+function onLap(m){
+ if(m.k==='s'){const first=!q;q=quat(...m.o);if(first)align();
+  const a=Math.hypot(...m.a),up=rot([0,0,1],q)[2];peak=Math.max(peak,a);
+  if(a>12&&Date.now()-lastShake>800){shakes++;lastShake=Date.now()}
+  graph('gA',m.a);graph('gR',m.r);if(m.h!=null)compass(m.h);
+  $('batt').textContent=m.bat==null?'':Math.round(m.bat*100)+'%';
+  $('data').textContent=`alpha ${m.o[0].toFixed(0)}  beta ${m.o[1].toFixed(0)}  gamma ${m.o[2].toFixed(0)}
+movement ${a.toFixed(2)}  peak ${peak.toFixed(2)}  shakes ${shakes}
+posture: ${up>.85?'flat, screen up':up<-.85?'face down':Math.abs(up)<.35?'upright':'tilted'}`;
+  if(log)log.push([Date.now(),...m.o,...m.a,...m.r,m.h??''].join(','))}
+ if(m.k==='msg')print('[phone] '+m.v);
+ if(m.k==='alert')alert_(m.v);
+ if(m.k==='gps')print(`[gps] https://maps.google.com/?q=${m.lat},${m.lon}`)}
+
 const local={
- help:()=>print('LAPTOP: '+Object.keys(local).join(' ')+'\nPHONE: '+remote.join(' ')+'\nmsg/say <text>'),
+ help:()=>print('LAPTOP: '+Object.keys(local).join(' ')+'\nPHONE: '+remote.join(' ')+'\nuse: msg hello, say hello'),
  clear:()=>$('out').textContent='',
  align,
- top:()=>el=90,front:()=>el=0,angle:()=>el=55,
- ok:()=>{clearInterval(alarmT);print('alarm off')},
+ ok:()=>{clearInterval(alarmT);document.body.classList.remove('alarm');print('alarm off')},
+ guard:()=>{guard=!guard;print('guard mode '+(guard?'on':'off'))},
  sound:()=>{sound=!sound;print('sound '+(sound?'on':'off'))},
  mic:()=>{$('cam').muted=!$('cam').muted;print('mic '+($('cam').muted?'muted':'on'))},
  full:()=>$('stage').requestFullscreen(),
  matrix:()=>$('rain').hidden=!$('rain').hidden,
- color:()=>{const s=document.documentElement.style;s.setProperty('--c',s.getPropertyValue('--c')==='#ffb000'?'#2bff6a':'#ffb000')},
+ amber:()=>document.documentElement.style.setProperty('--c','#ffb000'),
+ green:()=>document.documentElement.style.setProperty('--c','#2bff6a'),
  snap:()=>{const v=$('cam');if(!v.videoWidth)return print('no camera');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>save(b,'kenzii.png'))},
- record:()=>{if(rec){rec.stop();rec=null;return print('saved')}if(!$('cam').srcObject)return print('no camera');const parts=[],r=rec=new MediaRecorder($('cam').srcObject);r.ondataavailable=e=>parts.push(e.data);r.onstop=()=>save(new Blob(parts,{type:r.mimeType}),r.mimeType.includes('mp4')?'kenzii.mp4':'kenzii.webm');r.start();print('recording...')},
+ record:()=>rec?rec.stop():record(),
+ csv:()=>{if(!log){log=['time,alpha,beta,gamma,ax,ay,az,ra,rb,rg,heading'];return print('logging, type csv again to save')}save(new Blob([log.join('\n')]),'kenzii.csv');log=null},
  screen:async()=>{if(!conn)return print('no phone');try{peer.call(conn.peer,await navigator.mediaDevices.getDisplayMedia({video:true}));print('sharing laptop screen')}catch(e){print(e.message)}},
  dump:()=>save(new Blob([$('out').innerText]),'kenzii-log.txt')};
-const remote=['torch','flip','buzz','find','ring','light','black','clock','gps','arm','msg','say','stop'];
-
+const remote=['torch','flip','buzz','find','light','black','clock','gps','arm','msg','say','stop'];
 function run(line){const[c,...r]=line.trim().split(' ');print('$ '+line);
  if(Object.hasOwn(local,c))local[c]();
  else if(remote.includes(c)){if(!conn||!conn.open)return print('no phone linked');send({k:c,v:r.join(' ')});print('[+] sent '+c)}
  else print('command not found')}
 $('cli').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){run(e.target.value);e.target.value=''}};
 
-$('isL').onclick=()=>{role='lap';$('pick').hidden=true;$('lap').hidden=false;
+$('isL').onclick=()=>{$('pick').hidden=true;$('lap').hidden=false;
  const code=Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n%31]).join('');
  peer=new Peer('kenzii-'+code);
  peer.on('open',()=>{say('CODE: '+code);print('KENZII terminal ready\nphone link: '+location.href.split('#')[0]+'#'+code+'\ntype help')});
  peer.on('connection',c=>{conn=c;q=null;c.on('open',()=>print('[+] phone linked'));c.on('data',onLap);c.on('close',()=>print('[-] phone lost'))});
  peer.on('call',c=>{if(!conn||c.peer!==conn.peer)return c.close();c.answer();c.on('stream',s=>$('cam').srcObject=s)});
  peer.on('error',e=>say('error: '+e.type));
- ['help','align','snap','record','screen','mic','torch','flip','find','gps'].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>run(n);$('btns').append(b)});
+ ['help','align','ok','snap','record','guard','screen','mic','csv','torch','flip','find','light','clock','stop','gps','arm'].forEach(n=>button('btns',n,()=>run(n)));
+ [['MY VIEW',55],['TOP',90],['FRONT',0]].forEach(([n,v])=>button('views',n,()=>el=v));
+ button('views','FULL SCREEN',local.full);
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!==b.dataset.t));
  draw()};
 
-/* ---- phone ---- */
-let cam,call,face='environment',torch=false,armedAt=0,lastAlert=0,o=null,acc=0,bat=null,started=false;
+/* phone */
+let cam,call,face='environment',torch=false,armedAt=0,lastAlert=0,o=null,a=[0,0,0],r=[0,0,0],h=null,bat=null,started=false;
 navigator.getBattery?.().then(b=>{bat=b.level;b.onlevelchange=()=>bat=b.level});
-const phone=()=>{role='tel';$('pick').hidden=true;$('tel').hidden=false};
+const phone=()=>{$('pick').hidden=true;$('tel').hidden=false};
 $('isP').onclick=phone;
 if(location.hash){phone();$('code').value=location.hash.slice(1)}
 const note=t=>{say(t);send({k:'msg',v:t})};
-
 $('go').onclick=()=>{peer?.destroy();say('connecting...');peer=new Peer();
  peer.on('open',()=>{conn=peer.connect('kenzii-'+$('code').value.trim().toUpperCase(),{reliable:true});
   conn.on('open',()=>say('linked'));conn.on('data',onPhone);conn.on('close',()=>say('laptop lost, tap CONNECT'))});
  peer.on('call',c=>{if(c.peer!==conn?.peer)return c.close();c.answer();c.on('stream',s=>$('scr').srcObject=s)});
  peer.on('error',e=>say('error: '+e.type))};
-
+function orient(e){
+ if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;
+ else if(e.absolute&&e.alpha!=null){const[x,y]=rot([0,1,-1],quat(e.alpha,e.beta,e.gamma));h=(Math.atan2(x,y)/RD+360)%360}
+ if(e.type==='deviceorientation'&&e.beta!=null)o=[e.alpha||0,e.beta,e.gamma||0]}
 $('sens').onclick=async()=>{
  if(started)return;
  if(window.DeviceMotionEvent?.requestPermission){if(await DeviceMotionEvent.requestPermission()!=='granted')return say('motion denied');await DeviceOrientationEvent.requestPermission()}
  started=true;
- addEventListener('deviceorientation',e=>{if(e.beta!=null)o=[e.alpha||0,e.beta,e.gamma||0]});
- addEventListener('devicemotion',e=>{const a=e.acceleration;if(!a||a.x==null)return;acc=Math.hypot(a.x,a.y,a.z);
-  const now=Date.now();if(armedAt&&now>armedAt&&acc>+$('th').value&&now-lastAlert>4000){lastAlert=now;send({k:'alert',v:acc})}});
- setInterval(()=>{if(o)send({k:'s',o,a:acc,bat})},50);
+ addEventListener('deviceorientation',orient);addEventListener('deviceorientationabsolute',orient);
+ addEventListener('devicemotion',e=>{const g=e.acceleration,w=e.rotationRate;if(!g||g.x==null)return;
+  a=[g.x,g.y,g.z];if(w)r=[w.alpha||0,w.beta||0,w.gamma||0];
+  const now=Date.now(),m=Math.hypot(...a);if(armedAt&&now>armedAt&&m>+$('th').value&&now-lastAlert>4000){lastAlert=now;send({k:'alert',v:m})}});
+ setInterval(()=>{if(o)send({k:'s',o,a,r,h,bat})},50);
  navigator.wakeLock?.request('screen').catch(()=>{});say('sensors running')};
-
 async function startCam(){
  if(!conn?.open)return say('connect first');
- try{cam?.getTracks().forEach(t=>t.stop());call?.close();torch=false;
+ try{cam?.getTracks().forEach(t=>t.stop());call?.close();torch=false;$('sign').hidden=true;
   cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:face},audio:true});
   call=peer.call(conn.peer,cam);$('sign').hidden=false}catch(e){note('camera: '+e.message)}}
 $('camB').onclick=startCam;
 $('arm').onclick=()=>{armedAt=armedAt?0:Date.now()+5000;$('arm').textContent=armedAt?'DISARM':'ARM ALARM'};
 $('msg').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){send({k:'msg',v:e.target.value});e.target.value=''}};
-
 function stop(){clearInterval(loop);$('cover').hidden=true;navigator.vibrate?.(0)}
 $('cover').onclick=stop;
 function cover(bg,text=''){stop();const c=$('cover');c.style.background=bg;c.textContent=text;c.hidden=false}
@@ -176,7 +227,7 @@ async function onPhone({k,v}){
  if(k==='msg'){const d=document.createElement('div');d.textContent='[laptop] '+v;$('inbox').prepend(d);beep(900,.15)}
  if(k==='say')speechSynthesis.speak(new SpeechSynthesisUtterance(v));
  if(k==='buzz')navigator.vibrate?.(500);
- if(k==='find'||k==='ring'){cover('#300','TAP TO STOP');loop=setInterval(()=>{beep(1500,.3,.4);navigator.vibrate?.(200)},500)}
+ if(k==='find'){cover('#300','TAP TO STOP');loop=setInterval(()=>{beep(1500,.3,.4);navigator.vibrate?.(200)},500)}
  if(k==='light')cover('#fff');
  if(k==='black')cover('#000');
  if(k==='clock'){cover('#000');loop=setInterval(()=>$('cover').textContent=new Date().toLocaleTimeString(),500)}
@@ -188,7 +239,7 @@ async function onPhone({k,v}){
   try{await t.applyConstraints({advanced:[{torch:!torch}]});torch=!torch;note('torch '+(torch?'on':'off'))}catch(e){note('torch: '+e.message)}}
  if(k==='gps')navigator.geolocation.getCurrentPosition(p=>send({k:'gps',lat:p.coords.latitude,lon:p.coords.longitude}),e=>note('gps: '+e.message))}
 
-/* ---- matrix rain ---- */
+/* matrix rain */
 const rc=$('rain'),rx=rc.getContext('2d');let drops=[];
 rc.hidden=matchMedia('(prefers-reduced-motion:reduce)').matches;
 setInterval(()=>{if(rc.width!==innerWidth||rc.height!==innerHeight){rc.width=innerWidth;rc.height=innerHeight;drops=Array(Math.ceil(innerWidth/16)).fill(0)}
