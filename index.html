@@ -5,27 +5,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KENZII PHONE LINK</title>
 <style>
-:root{--c:#2bff6a}
+:root{--c:#00ff41;--c2:#0a84ff}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;padding:12px;background:#000;color:#b8ffc9;font:14px ui-monospace,Consolas,monospace}
+body{margin:0;padding:12px;background:#000;color:var(--c);font:14px ui-monospace,Consolas,monospace}
 main{max-width:1300px;margin:auto}h1{color:var(--c);text-shadow:0 0 10px var(--c)}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
-.box{border:1px solid var(--c);padding:12px;background:#010a03;min-width:0}
+.box{border:1px solid var(--c);padding:12px;background:#000a02;min-width:0}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
-button,input{font:inherit;background:#001a08;color:var(--c);border:1px solid var(--c);padding:10px}
+button,input{font:inherit;background:#001208;color:var(--c);border:1px solid var(--c);padding:10px}
 input{flex:1;min-width:0}button:hover{background:var(--c);color:#000}
-#out{height:330px;overflow:auto;white-space:pre-wrap;color:var(--c)}
-video{width:100%;max-height:380px;border:1px solid #145c2c}
-canvas.g{width:100%;border:1px solid #145c2c}
+#out{height:340px;overflow:auto;white-space:pre-wrap;color:var(--c)}
+video{width:100%;max-height:380px;border:1px solid #0a4}
+canvas.g{width:100%;border:1px solid #0a4}
 #cmp{display:block;width:220px;margin:auto}
 #data{white-space:pre-line}
-#stage{height:480px;display:grid;place-items:center;perspective:1600px;overflow:hidden;background:radial-gradient(#06240f,#000 70%)}
+#stage{height:480px;display:grid;place-items:center;perspective:1600px;overflow:hidden;background:radial-gradient(#001c0a,#000 70%)}
 #ph,#ph div{position:absolute;transform-style:preserve-3d}
 #ph{width:180px;height:370px}
 #ph>div{inset:0;border-radius:30px}
 #ph .e{background:#4b5563}
 #ph .f,#ph .b{backface-visibility:hidden;border:5px solid #111;text-align:center}
-#ph .f{transform:translateZ(9px);background:linear-gradient(160deg,#021b0a,#0a5a27);padding-top:60px}
+#ph .f{transform:translateZ(9px);background:linear-gradient(160deg,#001c0a,#0a5a27);padding-top:60px}
 #ph .b{transform:rotateY(180deg) translateZ(9px);background:linear-gradient(160deg,#9ca3af,#374151)}
 #clock{font-size:42px;color:#fff}
 #ph .isle{left:60px;top:10px;width:50px;height:16px;background:#000;border-radius:9px}
@@ -33,7 +33,9 @@ canvas.g{width:100%;border:1px solid #145c2c}
 #sign{background:#c00;color:#fff;padding:12px;text-align:center}
 #cover{position:fixed;inset:0;z-index:9;display:grid;place-items:center;font-size:2rem;text-align:center}
 #rain{position:fixed;inset:0;pointer-events:none;opacity:.12;z-index:8}
+#gate{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#000;color:var(--c);font-size:26px;text-align:center;cursor:pointer}
 .alarm{animation:fl .4s steps(2) infinite}@keyframes fl{50%{background:#600}}
+.prompt{color:#ff5c6c}
 </style>
 </head>
 <body>
@@ -64,7 +66,7 @@ canvas.g{width:100%;border:1px solid #145c2c}
  </div>
  <div class="box">
   <div id="out"></div>
-  <div class="row">kenzii@link:~$ <input id="cli" placeholder="type help"></div>
+  <div class="row"><span class="prompt" id="prompt">root@kenzii:~#</span> <input id="cli" placeholder="try: help"></div>
   <div class="row" id="btns"></div>
  </div>
 </section>
@@ -90,6 +92,8 @@ let peer,conn,AC,sound=true,loop;
 const say=t=>$('st').textContent=t;
 const send=m=>{if(conn&&conn.open)conn.send(m)};
 const button=(box,text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;$(box).append(b)};
+const make=(tag,parent,css='')=>{const e=document.createElement(tag);e.style.cssText=css;parent.append(e);return e};
+const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
 
 /* sound */
 const audio=()=>{AC=AC||new AudioContext();AC.resume()};
@@ -101,9 +105,10 @@ addEventListener('click',e=>{if(e.target.tagName==='BUTTON')beep()});
 /* terminal */
 function print(s){const d=document.createElement('div');$('out').append(d);let i=0;
  const t=setInterval(()=>{d.textContent=s.slice(0,i+=3);$('out').scrollTop=1e9;beep(2400,.005,.008);if(i>=s.length)clearInterval(t)},15)}
+function boot(lines){lines.reduce((p,l)=>p.then(()=>new Promise(r=>setTimeout(()=>{print(l);r()},180))),Promise.resolve())}
 
 /* laptop */
-let q=null,shown=[1,0,0,0],yaw=0,el=55,rec=null,log=null,alarmT=null,guard=false,peak=0,shakes=0,lastShake=0;
+let q=null,shown=[1,0,0,0],yaw=0,el=55,rec=null,csvLog=null,alarmT=null,guard=false,peak=0,shakes=0,lastShake=0,dir='~';
 const hist={gA:[],gR:[]};
 function rot(v,[w,x,y,z]){const[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);
  return[a+w*tx+y*tz-z*ty,b+w*ty+z*tx-x*tz,c+w*tz+x*ty-y*tx]}
@@ -121,14 +126,13 @@ function draw(){
  requestAnimationFrame(draw)}
 function graph(id,v){const h=hist[id];h.push(v);if(h.length>150)h.shift();
  const c=$(id).getContext('2d'),max=Math.max(1,...h.flat().map(Math.abs));c.clearRect(0,0,900,200);c.lineWidth=3;
- ['#f55','#2bff6a','#4af'].forEach((col,k)=>{c.strokeStyle=col;c.beginPath();h.forEach((p,i)=>c[i?'lineTo':'moveTo'](i*6,100-p[k]/max*90));c.stroke()});
+ ['#f55','#00ff41','#0a84ff'].forEach((col,k)=>{c.strokeStyle=col;c.beginPath();h.forEach((p,i)=>c[i?'lineTo':'moveTo'](i*6,100-p[k]/max*90));c.stroke()});
  c.fillStyle='#b8ffc9';c.font='22px monospace';c.fillText(max.toFixed(1),6,24)}
-function compass(h){const c=$('cmp').getContext('2d');c.clearRect(0,0,440,440);c.save();c.translate(220,220);c.strokeStyle='#2bff6a';c.lineWidth=4;
+function compass(h){const c=$('cmp').getContext('2d');c.clearRect(0,0,440,440);c.save();c.translate(220,220);c.strokeStyle='var(--c)';c.lineWidth=4;
  c.beginPath();c.arc(0,0,200,0,7);c.stroke();c.rotate(-h*RD);c.font='40px monospace';c.textAlign='center';
- ['N','E','S','W'].forEach((n,i)=>{c.fillStyle=i?'#2bff6a':'#f55';c.fillText(n,0,-150);c.rotate(Math.PI/2)});c.restore();
+ ['N','E','S','W'].forEach((n,i)=>{c.fillStyle=i?'#00ff41':'#f55';c.fillText(n,0,-150);c.rotate(Math.PI/2)});c.restore();
  c.fillStyle='#fff';c.font='40px monospace';c.textAlign='center';c.fillText(Math.round(h)+'°',220,232);c.fillRect(216,4,8,34)}
 
-const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
 function record(){const s=$('cam').srcObject;if(!s)return print('no camera');
  const parts=[],r=rec=new MediaRecorder(s);r.ondataavailable=e=>parts.push(e.data);
  r.onstop=()=>{rec=null;save(new Blob(parts,{type:r.mimeType}),'kenzii-'+Date.now()+(r.mimeType.includes('mp4')?'.mp4':'.webm'));print('video saved')};r.start();print('recording...')}
@@ -144,13 +148,29 @@ function onLap(m){
   $('data').textContent=`alpha ${m.o[0].toFixed(0)}  beta ${m.o[1].toFixed(0)}  gamma ${m.o[2].toFixed(0)}
 movement ${a.toFixed(2)}  peak ${peak.toFixed(2)}  shakes ${shakes}
 posture: ${up>.85?'flat, screen up':up<-.85?'face down':Math.abs(up)<.35?'upright':'tilted'}`;
-  if(log)log.push([Date.now(),...m.o,...m.a,...m.r,m.h??''].join(','))}
+  if(csvLog)csvLog.push([Date.now(),...m.o,...m.a,...m.r,m.h??''].join(','))}
  if(m.k==='msg')print('[phone] '+m.v);
  if(m.k==='alert')alert_(m.v);
- if(m.k==='gps')print(`[gps] https://maps.google.com/?q=${m.lat},${m.lon}`)}
+ if(m.k==='gps')print(`[gps] https://maps.google.com/?q=${m.lat},${m.lon}`);
+ if(m.k==='tapped')print('[+] phone tapped the gate, starting everything');
+}
+
+/* ===== directory-style shell ===== */
+const DIRS={
+ '~':['sensors','camera','alarm','tools','system'],
+ sensors:['start','stop','align','status'],
+ camera:['start','snap','record','flip','torch','night'],
+ alarm:['arm','disarm','ok','guard','snooze'],
+ tools:['msg','say','find','light','clock','sos','gps'],
+ system:['stats','reset','uptime','net','matrix','full']
+};
+const prompt_=()=>$('prompt').textContent=`root@kenzii:${dir==='~'?'~':'~/'+dir}#`;
 
 const local={
- help:()=>print('LAPTOP: '+Object.keys(local).join(' ')+'\nPHONE: '+remote.join(' ')+'\nuse: msg hello, say hello'),
+ help:()=>print('dirs: '+Object.keys(DIRS).join(' ')+'\ntype: cd <dir>, ls, pwd, start, stop\nor any full command directly'),
+ ls:()=>print((DIRS[dir]||[]).join('  ')),
+ pwd:()=>print('/root/'+dir),
+ 'cd':a=>{a=a||'~';if(a==='..')a='~';if(!DIRS[a])return print('no such directory: '+a);dir=a;prompt_();print('switched to '+a)},
  clear:()=>$('out').textContent='',
  align,
  ok:()=>{clearInterval(alarmT);document.body.classList.remove('alarm');print('alarm off')},
@@ -159,130 +179,44 @@ const local={
  mic:()=>{$('cam').muted=!$('cam').muted;print('mic '+($('cam').muted?'muted':'on'))},
  full:()=>$('stage').requestFullscreen(),
  matrix:()=>$('rain').hidden=!$('rain').hidden,
- amber:()=>document.documentElement.style.setProperty('--c','#ffb000'),
- green:()=>document.documentElement.style.setProperty('--c','#2bff6a'),
+ green:()=>document.documentElement.style.setProperty('--c','#00ff41'),
+ blue:()=>document.documentElement.style.setProperty('--c','#0a84ff'),
+ red:()=>document.documentElement.style.setProperty('--c','#ff2d4a'),
  snap:()=>{const v=$('cam');if(!v.videoWidth)return print('no camera');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>save(b,'kenzii.png'))},
  record:()=>rec?rec.stop():record(),
- csv:()=>{if(!log){log=['time,alpha,beta,gamma,ax,ay,az,ra,rb,rg,heading'];return print('logging, type csv again to save')}save(new Blob([log.join('\n')]),'kenzii.csv');log=null},
+ csv:()=>{if(!csvLog){csvLog=['time,alpha,beta,gamma,ax,ay,az,ra,rb,rg,heading'];return print('logging, type csv again to save')}save(new Blob([csvLog.join('\n')]),'kenzii.csv');csvLog=null},
  screen:async()=>{if(!conn)return print('no phone');try{peer.call(conn.peer,await navigator.mediaDevices.getDisplayMedia({video:true}));print('sharing laptop screen')}catch(e){print(e.message)}},
- dump:()=>save(new Blob([$('out').innerText]),'kenzii-log.txt')};
-const remote=['torch','flip','buzz','find','light','black','clock','gps','arm','msg','say','stop'];
+ dump:()=>save(new Blob([$('out').innerText]),'kenzii-log.txt'),
+ start:()=>{send({k:'startall'});print('[>] sent: start everything on phone')},
+ stop:()=>{send({k:'stop'});print('[>] stop sent')},
+ status:()=>print(`link: ${conn?.open?'up':'down'}\nmode: ${dir}`)};
+const remote=['torch','flip','buzz','find','light','black','clock','gps','arm','msg','say','stop','sos','red','count','metro','morse','heart','info','dice'];
 function run(line){const[c,...r]=line.trim().split(' ');print('$ '+line);
- if(Object.hasOwn(local,c))local[c]();
- else if(remote.includes(c)){if(!conn||!conn.open)return print('no phone linked');send({k:c,v:r.join(' ')});print('[+] sent '+c)}
- else print('command not found')}
+ if(Object.hasOwn(local,c))return local[c](r.join(' '));
+ if(Object.hasOwn(extra,c))return extra[c](r.join(' '));
+ if(remote.includes(c)){if(!conn||!conn.open)return print('no phone linked');send({k:c,v:r.join(' ')});return print('[+] sent '+c)}
+ print('command not found')}
 $('cli').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){run(e.target.value);e.target.value=''}};
+prompt_();
 
 $('isL').onclick=()=>{$('pick').hidden=true;$('lap').hidden=false;
  const code=Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n%31]).join('');
  peer=new Peer('kenzii-'+code);
- peer.on('open',()=>{say('CODE: '+code);print('KENZII terminal ready\nphone link: '+location.href.split('#')[0]+'#'+code+'\ntype help')});
+ peer.on('open',()=>{say('CODE: '+code);
+  boot(['[kenzii-link] booting kernel modules...','[kenzii-link] peer channel up','[kenzii-link] waiting for phone...',
+        'session code: '+code,'phone link: '+location.href.split('#')[0]+'#'+code,'type help to list commands'])});
  peer.on('connection',c=>{conn=c;q=null;c.on('open',()=>print('[+] phone linked'));c.on('data',onLap);c.on('close',()=>print('[-] phone lost'))});
  peer.on('call',c=>{if(!conn||c.peer!==conn.peer)return c.close();c.answer();c.on('stream',s=>$('cam').srcObject=s)});
  peer.on('error',e=>say('error: '+e.type));
- ['help','align','ok','snap','record','guard','screen','mic','csv','torch','flip','find','light','clock','stop','gps','arm'].forEach(n=>button('btns',n,()=>run(n)));
+ ['help','align','ok','snap','record','guard','screen','mic','csv','start','stop'].forEach(n=>button('btns',n,()=>run(n)));
  [['MY VIEW',55],['TOP',90],['FRONT',0]].forEach(([n,v])=>button('views',n,()=>el=v));
  button('views','FULL SCREEN',local.full);
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!==b.dataset.t));
  draw()};
 
-/* phone */
-let cam,call,face='environment',torch=false,armedAt=0,lastAlert=0,o=null,a=[0,0,0],r=[0,0,0],h=null,bat=null,started=false;
-navigator.getBattery?.().then(b=>{bat=b.level;b.onlevelchange=()=>bat=b.level});
-const phone=()=>{$('pick').hidden=true;$('tel').hidden=false};
-$('isP').onclick=phone;
-if(location.hash){phone();$('code').value=location.hash.slice(1)}
-const note=t=>{say(t);send({k:'msg',v:t})};
-$('go').onclick=()=>{peer?.destroy();say('connecting...');peer=new Peer();
- peer.on('open',()=>{conn=peer.connect('kenzii-'+$('code').value.trim().toUpperCase(),{reliable:true});
-  conn.on('open',()=>say('linked'));conn.on('data',onPhone);conn.on('close',()=>say('laptop lost, tap CONNECT'))});
- peer.on('call',c=>{if(c.peer!==conn?.peer)return c.close();c.answer();c.on('stream',s=>$('scr').srcObject=s)});
- peer.on('error',e=>say('error: '+e.type))};
-function orient(e){
- if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;
- else if(e.absolute&&e.alpha!=null){const[x,y]=rot([0,1,-1],quat(e.alpha,e.beta,e.gamma));h=(Math.atan2(x,y)/RD+360)%360}
- if(e.type==='deviceorientation'&&e.beta!=null)o=[e.alpha||0,e.beta,e.gamma||0]}
-$('sens').onclick=async()=>{
- if(started)return;
- if(window.DeviceMotionEvent?.requestPermission){if(await DeviceMotionEvent.requestPermission()!=='granted')return say('motion denied');await DeviceOrientationEvent.requestPermission()}
- started=true;
- addEventListener('deviceorientation',orient);addEventListener('deviceorientationabsolute',orient);
- addEventListener('devicemotion',e=>{const g=e.acceleration,w=e.rotationRate;if(!g||g.x==null)return;
-  a=[g.x,g.y,g.z];if(w)r=[w.alpha||0,w.beta||0,w.gamma||0];
-  const now=Date.now(),m=Math.hypot(...a);if(armedAt&&now>armedAt&&m>+$('th').value&&now-lastAlert>4000){lastAlert=now;send({k:'alert',v:m})}});
- setInterval(()=>{if(o)send({k:'s',o,a,r,h,bat})},50);
- navigator.wakeLock?.request('screen').catch(()=>{});say('sensors running')};
-async function startCam(){
- if(!conn?.open)return say('connect first');
- try{cam?.getTracks().forEach(t=>t.stop());call?.close();torch=false;$('sign').hidden=true;
-  cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:face},audio:true});
-  call=peer.call(conn.peer,cam);$('sign').hidden=false}catch(e){note('camera: '+e.message)}}
-$('camB').onclick=startCam;
-$('arm').onclick=()=>{armedAt=armedAt?0:Date.now()+5000;$('arm').textContent=armedAt?'DISARM':'ARM ALARM'};
-$('msg').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){send({k:'msg',v:e.target.value});e.target.value=''}};
-function stop(){clearInterval(loop);$('cover').hidden=true;navigator.vibrate?.(0)}
-$('cover').onclick=stop;
-function cover(bg,text=''){stop();const c=$('cover');c.style.background=bg;c.textContent=text;c.hidden=false}
-async function onPhone({k,v}){
- if(k==='msg'){const d=document.createElement('div');d.textContent='[laptop] '+v;$('inbox').prepend(d);beep(900,.15)}
- if(k==='say')speechSynthesis.speak(new SpeechSynthesisUtterance(v));
- if(k==='buzz')navigator.vibrate?.(500);
- if(k==='find'){cover('#300','TAP TO STOP');loop=setInterval(()=>{beep(1500,.3,.4);navigator.vibrate?.(200)},500)}
- if(k==='light')cover('#fff');
- if(k==='black')cover('#000');
- if(k==='clock'){cover('#000');loop=setInterval(()=>$('cover').textContent=new Date().toLocaleTimeString(),500)}
- if(k==='stop')stop();
- if(k==='arm')$('arm').click();
- if(k==='flip'){face=face==='user'?'environment':'user';startCam()}
- if(k==='torch'){const t=cam?.getVideoTracks()[0];
-  if(!t?.getCapabilities?.().torch)return note('torch: start the back camera, or not supported');
-  try{await t.applyConstraints({advanced:[{torch:!torch}]});torch=!torch;note('torch '+(torch?'on':'off'))}catch(e){note('torch: '+e.message)}}
- if(k==='gps')navigator.geolocation.getCurrentPosition(p=>send({k:'gps',lat:p.coords.latitude,lon:p.coords.longitude}),e=>note('gps: '+e.message))}
-
-/* matrix rain */
-const rc=$('rain'),rx=rc.getContext('2d');let drops=[];
-rc.hidden=matchMedia('(prefers-reduced-motion:reduce)').matches;
-setInterval(()=>{if(rc.width!==innerWidth||rc.height!==innerHeight){rc.width=innerWidth;rc.height=innerHeight;drops=Array(Math.ceil(innerWidth/16)).fill(0)}
- rx.fillStyle='rgba(0,0,0,.15)';rx.fillRect(0,0,rc.width,rc.height);rx.fillStyle='#2bff6a';
- drops.forEach((y,i)=>{rx.fillText(Math.random()<.5?'0':'1',i*16,y);drops[i]=y>rc.height&&Math.random()>.97?0:y+16})},70);
- /* ===== KENZII 50 UPGRADES ===== */
-const make=(tag,parent,css='')=>{const e=document.createElement(tag);e.style.cssText=css;parent.append(e);return e};
-
-/* ---- phone dashboard (1-10) ---- */
-let dash=null;
-function setup(){
- if(dash)return;
- dash=make('div',$('tel'));dash.className='box';
- dash.append($('stage'),$('cmp'),$('gA'),$('gR'));           /* 1 3D, 2 compass, 3-4 graphs */
- $('stage').style.height='400px';
- const info=make('p',dash,'white-space:pre-line');            /* 5 readouts */
- const row=make('div',dash);row.className='row';row.id='pv';
- button('pv','ALIGN',align);                                 /* 6 align */
- [['MY VIEW',55],['TOP',90],['FRONT',0]].forEach(([n,v])=>button('pv',n,()=>el=v)); /* 7 views */
- const term=make('div',dash,'height:200px;overflow:auto;white-space:pre-wrap;border:1px solid var(--c);padding:6px');term.id='pterm'; /* 8 laptop terminal */
- const cli=make('input',dash,'width:100%;margin-top:6px');    /* 9 control laptop */
- cli.placeholder='laptop command, e.g. snap';
- cli.onkeydown=e=>{if(e.key==='Enter'&&cli.value){send({k:'run',v:cli.value});cli.value=''}};
- const v=make('video',dash);v.autoplay=v.muted=v.playsInline=true; /* 10 camera preview */
- setInterval(()=>{
-  if(cam&&v.srcObject!==cam)v.srcObject=cam;
-  if(!o)return;const first=!q;q=quat(...o);if(first)align();
-  graph('gA',a);graph('gR',r);if(h!=null)compass(h);
-  $('batt').textContent=bat==null?'':Math.round(bat*100)+'%';
-  info.textContent=`link: ${conn?.open?'up':'down'}
-movement: ${Math.hypot(...a).toFixed(2)} m/s2
-alpha ${o[0].toFixed(0)}  beta ${o[1].toFixed(0)}  gamma ${o[2].toFixed(0)}`},100);
- draw();
-}
-$('sens').addEventListener('click',setup);
-
-/* mirror laptop terminal to phone */
-const print0=print;
-print=s=>{print0(s);if(!dash)send({k:'term',v:s})};
-
-/* ---- laptop commands (11-42) ---- */
+/* ---- 30 more laptop commands ---- */
 const born=Date.now(),cmds=[],notes=[],on={};
-let frozen=false,last=null,lastAt=Date.now(),mir=1,turn=0,zoom=1,lapse,snoozeTo=0,sw=0,cool=0;
+let frozen=false,lastAt=Date.now(),mir=1,turn=0,zoom=1,lapse,snoozeTo=0,sw=0,cool=0;
 const cam_=()=>$('cam'),tf=()=>cam_().style.transform=`scale(${zoom*mir},${zoom}) rotate(${turn}deg)`;
 const flip=n=>{on[n]=!on[n];print(n+' '+(on[n]?'on':'off'))};
 const filt=f=>cam_().style.filter=cam_().style.filter===f?'':f;
@@ -291,7 +225,7 @@ const extra={
  reset:()=>{peak=0;shakes=0;print('counters reset')},
  uptime:()=>print(((Date.now()-born)/60000).toFixed(1)+' min'),
  now:()=>print(new Date().toLocaleString()),
- about:()=>print('KENZII PHONE LINK by KENZII'),
+ about:()=>print('KENZII PHONE LINK — remote sensor and camera console'),
  net:()=>print((navigator.onLine?'online ':'offline ')+(navigator.connection?.effectiveType||'')),
  ping:()=>send({k:'ping',v:Date.now()}),
  history:()=>print(cmds.join('\n')||'empty'),
@@ -318,13 +252,11 @@ const extra={
  json:()=>save(new Blob([JSON.stringify({peak,shakes,notes,cmds},null,2)]),'kenzii.json'),
  hash:async t=>print([...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('')),
  password:()=>print(Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$'[n%58]).join('')),
- uuid:()=>print(crypto.randomUUID())
+ uuid:()=>print(crypto.randomUUID()),
+ scan:()=>{print('scanning link...');setTimeout(()=>print(conn?.open?'[+] host reachable, link nominal':'[-] no host on this channel'),600)},
+ whoami:()=>print('root@kenzii (laptop console)'),
+ banner:()=>boot(['KENZII PHONE LINK v3','type help for commands'])
 };
-Object.assign(local,extra);
-const run0=run;
-run=line=>{const[c,...args]=line.trim().split(' ');if(c!=='again')cmds.push(line);
- if(Object.hasOwn(extra,c)){print('$ '+line);extra[c](args.join(' '))}else run0(line)};
-
 const alert0=alert_;
 alert_=v=>{if(Date.now()>snoozeTo)alert0(v)};
 const warn=t=>{if(Date.now()-cool<8000)return;cool=Date.now();print('[!] '+t);alert_(0)};
@@ -340,22 +272,88 @@ onLap=m=>{
  if(on.lowbatt&&m.bat!=null&&m.bat<.2){on.lowbatt=false;warn('phone battery low')}};
 setInterval(()=>{if(on.lost&&conn&&Date.now()-lastAt>5000)warn('no data from phone')},1000);
 
-/* ---- phone effects, sent from laptop (43-50) ---- */
-remote.push('sos','red','count','metro','morse','heart','info','dice');
-const phone0=onPhone;
-onPhone=m=>{const{k,v}=m;
- if(k==='term'){const t=$('pterm');if(t){make('div',t).textContent=v;t.scrollTop=1e9;while(t.children.length>60)t.firstChild.remove()}return}
- if(k==='ping')return send({k:'pong',v});
+/* phone */
+let cam,call,face='environment',torch=false,armedAt=0,lastAlert=0,o=null,a=[0,0,0],r=[0,0,0],h=null,bat=null,started=false;
+navigator.getBattery?.().then(b=>{bat=b.level;b.onlevelchange=()=>bat=b.level});
+const phone=()=>{$('pick').hidden=true;$('tel').hidden=false};
+$('isP').onclick=phone;
+if(location.hash){
+ phone();$('code').value=location.hash.slice(1);
+ const gate=make('div','#gate'!==''?document.body:document.body,'');
+ gate.id='gate';gate.textContent='TAP TO START KENZII LINK';
+ gate.onclick=async()=>{
+  gate.remove();audio();
+  $('go').click();
+  await new Promise(r=>setTimeout(r,800));
+  await startAll();
+  send({k:'tapped'});
+ };
+}
+const note=t=>{say(t);send({k:'msg',v:t})};
+$('go').onclick=()=>{peer?.destroy();say('connecting...');peer=new Peer();
+ peer.on('open',()=>{conn=peer.connect('kenzii-'+$('code').value.trim().toUpperCase(),{reliable:true});
+  conn.on('open',()=>say('linked'));conn.on('data',onPhone);conn.on('close',()=>say('laptop lost, tap CONNECT'))});
+ peer.on('call',c=>{if(c.peer!==conn?.peer)return c.close();c.answer();c.on('stream',s=>$('scr').srcObject=s)});
+ peer.on('error',e=>say('error: '+e.type))};
+function orient(e){
+ if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;
+ else if(e.absolute&&e.alpha!=null){const[x,y]=rot([0,1,-1],quat(e.alpha,e.beta,e.gamma));h=(Math.atan2(x,y)/RD+360)%360}
+ if(e.type==='deviceorientation'&&e.beta!=null)o=[e.alpha||0,e.beta,e.gamma||0]}
+async function startSensors(){
+ if(started)return true;
+ if(window.DeviceMotionEvent?.requestPermission){if(await DeviceMotionEvent.requestPermission()!=='granted'){say('motion denied');return false}await DeviceOrientationEvent.requestPermission()}
+ started=true;
+ addEventListener('deviceorientation',orient);addEventListener('deviceorientationabsolute',orient);
+ addEventListener('devicemotion',e=>{const g=e.acceleration,w=e.rotationRate;if(!g||g.x==null)return;
+  a=[g.x,g.y,g.z];if(w)r=[w.alpha||0,w.beta||0,w.gamma||0];
+  const now=Date.now(),m=Math.hypot(...a);if(armedAt&&now>armedAt&&m>+$('th').value&&now-lastAlert>4000){lastAlert=now;send({k:'alert',v:m})}});
+ setInterval(()=>{if(o)send({k:'s',o,a,r,h,bat})},50);
+ navigator.wakeLock?.request('screen').catch(()=>{});say('sensors running');return true}
+$('sens').onclick=startSensors;
+async function startCam(){
+ if(!conn?.open)return say('connect first');
+ try{cam?.getTracks().forEach(t=>t.stop());call?.close();torch=false;$('sign').hidden=true;
+  cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:face},audio:true});
+  call=peer.call(conn.peer,cam);$('sign').hidden=false}catch(e){note('camera: '+e.message)}}
+$('camB').onclick=startCam;
+async function startAll(){await startSensors();await startCam()}
+$('arm').onclick=()=>{armedAt=armedAt?0:Date.now()+5000;$('arm').textContent=armedAt?'DISARM':'ARM ALARM'};
+$('msg').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){send({k:'msg',v:e.target.value});e.target.value=''}};
+function stop(){clearInterval(loop);$('cover').hidden=true;navigator.vibrate?.(0)}
+$('cover').onclick=stop;
+function cover(bg,text=''){stop();const c=$('cover');c.style.background=bg;c.textContent=text;c.hidden=false}
+async function onPhone({k,v}){
+ if(k==='msg'){const d=document.createElement('div');d.textContent='[laptop] '+v;$('inbox').prepend(d);beep(900,.15)}
+ if(k==='say')speechSynthesis.speak(new SpeechSynthesisUtterance(v));
+ if(k==='buzz')navigator.vibrate?.(500);
+ if(k==='find'){cover('#300','TAP TO STOP');loop=setInterval(()=>{beep(1500,.3,.4);navigator.vibrate?.(200)},500)}
+ if(k==='light')cover('#fff');
+ if(k==='black')cover('#000');
+ if(k==='clock'){cover('#000');loop=setInterval(()=>$('cover').textContent=new Date().toLocaleTimeString(),500)}
+ if(k==='stop')stop();
+ if(k==='arm')$('arm').click();
+ if(k==='flip'){face=face==='user'?'environment':'user';startCam()}
+ if(k==='startall'){if(started){await startAll();note('already started, refreshed camera')}else note('open the link and tap the start screen once first')}
  if(k==='sos'){const p='10101000111011101110001010100000000';let i=0;cover('#fff');loop=setInterval(()=>$('cover').style.background=p[i++%p.length]==='1'?'#fff':'#000',200)}
- else if(k==='red')cover('#f00');
- else if(k==='count'){let n=+v||10;cover('#000',n);loop=setInterval(()=>{$('cover').textContent=--n;if(n<=0){clearInterval(loop);navigator.vibrate?.(800)}},1000)}
- else if(k==='metro'){cover('#000','90 BPM');loop=setInterval(()=>beep(1000,.05,.3),667)}
- else if(k==='morse'){const M='.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..'.split(' ');
+ if(k==='red')cover('#f00');
+ if(k==='count'){let n=+v||10;cover('#000',n);loop=setInterval(()=>{$('cover').textContent=--n;if(n<=0){clearInterval(loop);navigator.vibrate?.(800)}},1000)}
+ if(k==='metro'){cover('#000','90 BPM');loop=setInterval(()=>beep(1000,.05,.3),667)}
+ if(k==='morse'){const M='.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..'.split(' ');
   const p=[];for(const ch of String(v).toUpperCase().slice(0,12))for(const s of M[ch.charCodeAt(0)-65]||'')p.push(s==='.'?100:300,150);navigator.vibrate?.(p)}
- else if(k==='heart'){cover('#200','♥');loop=setInterval(()=>navigator.vibrate?.([80,100,80]),1000)}
- else if(k==='info')note(`screen ${screen.width}x${screen.height}, ${navigator.language}`);
- else if(k==='dice')cover('#000','dice: '+(1+Math.floor(Math.random()*6)));
- else phone0(m)};
+ if(k==='heart'){cover('#200','♥');loop=setInterval(()=>navigator.vibrate?.([80,100,80]),1000)}
+ if(k==='info')note(`screen ${screen.width}x${screen.height}, ${navigator.language}`);
+ if(k==='dice')cover('#000','dice: '+(1+Math.floor(Math.random()*6)));
+ if(k==='torch'){const t=cam?.getVideoTracks()[0];
+  if(!t?.getCapabilities?.().torch)return note('torch: start the back camera, or not supported');
+  try{await t.applyConstraints({advanced:[{torch:!torch}]});torch=!torch;note('torch '+(torch?'on':'off'))}catch(e){note('torch: '+e.message)}}
+ if(k==='gps')navigator.geolocation.getCurrentPosition(p=>send({k:'gps',lat:p.coords.latitude,lon:p.coords.longitude}),e=>note('gps: '+e.message))}
+
+/* matrix rain */
+const rc=$('rain'),rx=rc.getContext('2d');let drops=[];
+rc.hidden=matchMedia('(prefers-reduced-motion:reduce)').matches;
+setInterval(()=>{if(rc.width!==innerWidth||rc.height!==innerHeight){rc.width=innerWidth;rc.height=innerHeight;drops=Array(Math.ceil(innerWidth/16)).fill(0)}
+ rx.fillStyle='rgba(0,0,0,.15)';rx.fillRect(0,0,rc.width,rc.height);rx.fillStyle='#00ff41';
+ drops.forEach((y,i)=>{rx.fillText(Math.random()<.5?'0':'1',i*16,y);drops[i]=y>rc.height&&Math.random()>.97?0:y+16})},70);
 </script>
 </body>
 </html>
