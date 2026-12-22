@@ -7,36 +7,15 @@
 <style>
 :root{--c:#00ff41}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;padding:12px;background:#000;color:var(--c);font:14px ui-monospace,Consolas,monospace}
+body{margin:0;padding:12px;background:#000;color:var(--c);font:14px ui-monospace,Consolas,monospace;transition:background .4s,color .4s}
 main{max-width:1300px;margin:auto}h1{color:var(--c);text-shadow:0 0 10px var(--c)}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .box{border:1px solid var(--c);padding:12px;background:#000a02;min-width:0}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
-button,input{font:inherit;background:#001208;color:var(--c);border:1px solid var(--c);padding:10px}
+button,input,select{font:inherit;background:#001208;color:var(--c);border:1px solid var(--c);padding:10px}
 input{flex:1;min-width:0}button:hover{background:var(--c);color:#000}
 #out{height:300px;overflow:auto;white-space:pre-wrap;color:var(--c)}
 video{width:100%;max-height:340px;border:1px solid #0a4;background:#000;cursor:pointer}
-canvas.g{width:100%;border:1px solid #0a4}
-#cmp{display:block;width:220px;margin:auto}
-#data{white-space:pre-line}
-#stage{height:420px;display:grid;place-items:center;perspective:1600px;overflow:hidden;background:radial-gradient(#001c0a,#000 70%)}
-#ph,#ph div{position:absolute;transform-style:preserve-3d}
-#ph{width:170px;height:360px}
-#ph>div{inset:0;border-radius:34px}
-#ph .e{background:#4b5563}
-#ph .f,#ph .b{backface-visibility:hidden;border:5px solid #111;text-align:center}
-#ph .f{transform:translateZ(9px);background:linear-gradient(160deg,#001c0a,#0a5a27);padding-top:60px}
-#ph .b{transform:rotateY(180deg) translateZ(9px);background:linear-gradient(160deg,#9aa0ab,#2e3138)}
-#ph .isle{position:absolute;left:62px;top:10px;width:46px;height:16px;background:#000;border-radius:9px}
-#ph .cluster{position:absolute;left:14px;top:14px;width:62px;height:150px;background:linear-gradient(160deg,#23262e,#0e1014);border-radius:20px;box-shadow:0 0 0 2px #000 inset}
-#ph .lens{position:absolute;left:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a94ad 0%,#2a2e38 40%,#060708 70%);box-shadow:0 0 0 3px #d1d5db,0 0 10px rgba(0,0,0,.6) inset}
-#ph .lens::after{content:'';position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#9fd8ff55,transparent 60%)}
-#ph .lens.l1{width:46px;height:46px;top:6px;left:8px}
-#ph .lens.l2{width:46px;height:46px;top:56px;left:8px}
-#ph .lens.l3{width:46px;height:46px;top:106px;left:8px}
-#ph .lens.active{box-shadow:0 0 0 3px var(--c),0 0 14px var(--c)}
-#ph .torch{position:absolute;width:14px;height:14px;left:24px;top:128px;border-radius:50%;background:#2a2e38;box-shadow:0 0 0 2px #444 inset;transition:.2s;z-index:5}
-#ph .torch.on{background:#fffbe0;box-shadow:0 0 18px 6px #ffe98a,0 0 0 2px #fff inset}
 #rain{position:fixed;inset:0;pointer-events:none;opacity:.12;z-index:0}
 .prompt{color:#ff5c6c}
 #startbtn{font-size:28px;padding:30px;width:100%;margin-top:20px}
@@ -54,7 +33,13 @@ canvas.g{width:100%;border:1px solid #0a4}
 body.stealth .box,body.stealth h1,body.stealth #statusline,body.stealth #out,body.stealth .row>*:not(video){display:none!important}
 body.stealth video{max-height:100vh;border:0}
 #timer{font-size:13px;opacity:.7}
-#gpsTab,#camTab,#senTab{}
+#qrbox{text-align:center;margin:10px 0}
+#qrbox canvas{background:#fff;padding:8px;border-radius:6px}
+#netgraph{width:100%;height:80px;border:1px solid #0a4}
+#viewerList div{border-bottom:1px dashed #0a4;padding:4px 0}
+body.daymode{background:#f4f4f4;color:#044}
+body.daymode .box{background:#fff;border-color:#044}
+body.daymode button,body.daymode input,body.daymode select{background:#eee;color:#044;border-color:#044}
 </style>
 </head>
 <body>
@@ -66,6 +51,7 @@ body.stealth video{max-height:100vh;border:0}
 
 <section id="lap" hidden>
  <div class="box">
+  <div id="qrbox"><canvas id="qrcanvas" width="180" height="180"></canvas><p id="roomcode"></p></div>
   <button id="startbtn">START</button>
   <div id="statusline"></div>
  </div>
@@ -73,34 +59,30 @@ body.stealth video{max-height:100vh;border:0}
 
 <section id="tel" class="grid" hidden>
  <div class="box">
-  <div class="row"><button data-t="t3d">3D PHONE</button><button data-t="tsen">SENSORS</button><button data-t="tcam">LAPTOP VIEW</button><button data-t="tgps">GPS</button></div>
-  <div id="t3d" class="tab">
-   <div id="stage"><div id="ph">
-    <div class="e"></div>
-    <div class="f"><div class="isle"></div><div style="position:static"><span id="clock"></span><br>KENZII<br><span id="battpct"></span></div></div>
-    <div class="b"></div>
-   </div></div>
-   <div class="row" id="views"></div>
-  </div>
-  <div id="tsen" class="tab" hidden>
-   <canvas id="cmp" width="420" height="420"></canvas>
-   <p>acceleration (x y z)</p><canvas id="gA" class="g" width="900" height="180"></canvas>
-   <p>rotation (x y z)</p><canvas id="gR" class="g" width="900" height="180"></canvas>
-   <p id="data">waiting for sensors...</p>
-  </div>
-  <div id="tcam" class="tab" hidden>
+  <div class="row"><button data-t="tcam">LAPTOP VIEW</button><button data-t="tgps">GPS</button><button data-t="tviewers">VIEWERS</button></div>
+  <div id="tcam" class="tab">
    <div id="battAlert">LAPTOP BATTERY LOW</div>
-   <div class="row"><button id="shotW">SNAP WEBCAM</button><button id="recW">REC WEBCAM</button><button id="shotS">SNAP SCREEN</button><button id="recS">REC SCREEN</button><button id="recA">REC AUDIO</button><button id="stealthBtn">STEALTH</button></div>
+   <div class="row">
+    <button id="shotW">SNAP WEBCAM</button><button id="recW">REC WEBCAM</button>
+    <button id="shotS">SNAP SCREEN</button><button id="recS">REC SCREEN</button>
+    <button id="recA">REC AUDIO</button><button id="stealthBtn">STEALTH</button>
+    <select id="qualitySel"><option value="high">HIGH QUALITY</option><option value="low">LOW LATENCY</option></select>
+    <button id="voiceBtn">VOICE CMD</button>
+   </div>
    <p>laptop webcam</p><video id="vW" autoplay playsinline></video>
    <div id="vu"><div></div></div>
    <p>laptop screen (click to maximize)</p><video id="vS" autoplay playsinline></video>
    <div id="batt"></div>
    <div id="focusState"></div>
+   <p>network quality</p><canvas id="netgraph" width="900" height="80"></canvas>
   </div>
   <div id="tgps" class="tab" hidden>
    <div id="gpsout">no gps yet</div>
    <a id="gpslink" target="_blank" href="#">open last location in maps</a>
    <div class="row">geofence radius m <input id="fence" type="number" value="150"></div>
+  </div>
+  <div id="tviewers" class="tab" hidden>
+   <div id="viewerList">no other viewers</div>
   </div>
  </div>
  <div class="box">
@@ -113,20 +95,19 @@ body.stealth video{max-height:100vh;border:0}
 <div id="maxov"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script>
 const ROOM='kenzii-auto-room';
-const $=i=>document.getElementById(i),RD=Math.PI/180;
+const $=i=>document.getElementById(i);
 let peer,conn,conns=[],AC,sound=true,rtt=null,sessionStart=Date.now();
 let termLocked=false,termPin=null,macroRec=null,macros={},homeLoc=null,lastLoc=null;
-let q=null,shown=[1,0,0,0],yaw=0,el=55,peak=0,shakes=0,lastShake=0,csvLog=null;
-const hist={gA:[],gR:[]};
+let netHist=[],cryptoKey=null,autoTheme=true;
 
 const say=t=>$('st').textContent=t;
 const send=m=>{conns.forEach(c=>{if(c.open)c.send(m)})};
 const sendOne=m=>{if(conn&&conn.open)conn.send(m)};
 const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
 const button=(box,text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;$(box).append(b)};
-const make=(tag,parent,css='')=>{const e=document.createElement(tag);e.style.cssText=css;parent.append(e);return e};
 const audio=()=>{AC=AC||new AudioContext();AC.resume()};
 addEventListener('pointerdown',audio);
 function beep(f=1200,d=.04,v=.05){if(!AC||!sound)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
@@ -134,63 +115,67 @@ function print(s){const d=document.createElement('div');$('out').append(d);d.tex
 setInterval(()=>{const s=Math.floor((Date.now()-sessionStart)/1000);$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
 function setSignal(){const s=$('sig');s.className='';if(rtt==null)return;s.classList.add(rtt<150?'sig-good':rtt<400?'sig-ok':'sig-bad')}
 
-function rot(v,[w,x,y,z]){const[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);
- return[a+w*tx+y*tz-z*ty,b+w*ty+z*tx-x*tz,c+w*tz+x*ty-y*tx]}
-function quat(a,b,g){const x=b*RD/2,y=g*RD/2,z=a*RD/2,cx=Math.cos(x),cy=Math.cos(y),cz=Math.cos(z),sx=Math.sin(x),sy=Math.sin(y),sz=Math.sin(z);
- return[cx*cy*cz-sx*sy*sz,sx*cy*cz-cx*sy*sz,cx*sy*cz+sx*cy*sz,cx*cy*sz+sx*sy*cz]}
-function align(){if(!q)return;const[x,y]=rot([0,1,-1],q);yaw=Math.atan2(-x,y)}
-function draw(){
- const t=q||[1,0,0,0],sg=t.reduce((n,v,i)=>n+v*shown[i],0)<0?-1:1;
- shown=shown.map((v,i)=>v+(t[i]*sg-v)*.3);
- const len=Math.hypot(...shown);shown=shown.map(v=>v/len);
- const c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el*RD),se=Math.sin(el*RD);
- const m=[[1,0,0],[0,-1,0],[0,0,1]].map(ax=>{const[x,y,z]=rot(ax,shown),X=c*x+s*y,Y=-s*x+c*y;return[X,-Y*se-z*ce,-Y*ce+z*se,0]});
- $('ph').style.transform='matrix3d('+[...m.flat(),0,0,0,1].join(',')+')';
- $('clock').textContent=new Date().toTimeString().slice(0,5);
- requestAnimationFrame(draw)}
-function graph(id,v){const h=hist[id];h.push(v);if(h.length>150)h.shift();
- const c=$(id).getContext('2d'),max=Math.max(1,...h.flat().map(Math.abs));c.clearRect(0,0,900,180);c.lineWidth=3;
- ['#f55','#00ff41','#0a84ff'].forEach((col,k)=>{c.strokeStyle=col;c.beginPath();h.forEach((p,i)=>c[i?'lineTo':'moveTo'](i*6,90-p[k]/max*80));c.stroke()});
- c.fillStyle='#b8ffc9';c.font='20px monospace';c.fillText(max.toFixed(1),6,22)}
-function compass(hd){const c=$('cmp').getContext('2d');c.clearRect(0,0,420,420);c.save();c.translate(210,210);c.strokeStyle='var(--c)';c.lineWidth=4;
- c.beginPath();c.arc(0,0,190,0,7);c.stroke();c.rotate(-hd*RD);c.font='36px monospace';c.textAlign='center';
- ['N','E','S','W'].forEach((n,i)=>{c.fillStyle=i?'#00ff41':'#f55';c.fillText(n,0,-142);c.rotate(Math.PI/2)});c.restore();
- c.fillStyle='#fff';c.font='36px monospace';c.textAlign='center';c.fillText(Math.round(hd)+'°',210,222);c.fillRect(206,4,8,32)}
+function applyAutoTheme(){
+ if(!autoTheme)return;
+ const h=new Date().getHours();
+ document.body.classList.toggle('daymode',h>=7&&h<18);
+}
+setInterval(applyAutoTheme,60000);
 
-const cluster=make('div',$('ph').querySelector('.b'),'');cluster.className='cluster';
-const lensA=make('div',cluster,'');lensA.className='lens l1 active';
-const lensB=make('div',cluster,'');lensB.className='lens l2';
-const lensC=make('div',cluster,'');lensC.className='lens l3';
-const torchDot=make('div',cluster,'');torchDot.className='torch';
-let torchOn=false;
-function setLensVisual(n){[lensA,lensB,lensC].forEach(l=>l.classList.remove('active'));({1:lensA,2:lensB,3:lensC}[n])?.classList.add('active')}
-setInterval(()=>torchDot.classList.toggle('on',torchOn),200);
+async function getKey(){
+ if(cryptoKey)return cryptoKey;
+ const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ROOM));
+ cryptoKey=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+ return cryptoKey;
+}
+async function encSend(fn,obj){
+ const key=await getKey(),iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));
+ fn({enc:1,iv:[...iv],ct:[...new Uint8Array(ct)]});
+}
+async function decMaybe(m){
+ if(m&&m.enc){
+  const key=await getKey();
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(m.iv)},key,new Uint8Array(m.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+ }
+ return m;
+}
 
-const DIRS={'~':['sensors','laptop','gps','system'],sensors:['align','status'],laptop:['snapweb','snapscr','recweb','recscr','reca','stealth'],gps:['sethome','fence'],system:['stats','uptime','net','theme','lock','unlock','macro']};
+function drawNetGraph(){
+ const c=$('netgraph').getContext('2d');
+ c.clearRect(0,0,900,80);
+ c.strokeStyle='var(--c)';c.lineWidth=2;c.beginPath();
+ const max=Math.max(50,...netHist);
+ netHist.forEach((v,i)=>c[i?'lineTo':'moveTo'](i*6,78-(v/max)*70));
+ c.stroke();
+}
+
+const DIRS={'~':['laptop','gps','system','viewers'],laptop:['snapweb','snapscr','recweb','recscr','reca','stealth','quality'],gps:['sethome','fence'],system:['stats','uptime','net','theme','autotheme','lock','unlock','macro'],viewers:['list']};
 let dir='~';
 const prompt_=()=>$('prompt').textContent='root@kenzii:'+(dir==='~'?'~':'~/'+dir)+'#';
 prompt_();
 
 const local={
- help:()=>print('dirs: '+Object.keys(DIRS).join(' ')+'\ntype: cd <dir>, ls, pwd, ping, say, notify, hash, password, uuid, theme, sethome, clipsend, clipget, lock, unlock, macro, autosnap, exportlog, sessioninfo, stealth, vol'),
+ help:()=>print('dirs: '+Object.keys(DIRS).join(' ')+'\ntype: cd <dir>, ls, pwd, ping, say, notify, hash, password, uuid, theme, autotheme, sethome, clipsend, clipget, lock, unlock, macro, autosnap, exportlog, sessioninfo, stealth, vol, quality, list, voice'),
  ls:()=>print((DIRS[dir]||[]).join('  ')),
  pwd:()=>print('/root/'+dir),
  cd:a=>{a=a||'~';if(a==='..')a='~';if(!DIRS[a])return print('no such directory: '+a);dir=a;prompt_();print('switched to '+a)},
  clear:()=>$('out').textContent='',
- align,
  status:()=>print('link: '+(conn?.open?'up':'down')),
  matrix:()=>$('rain').hidden=!$('rain').hidden,
  ping:()=>sendOne({k:'ping',v:Date.now()}),
- say:t=>sendOne({k:'say',v:t}),
- notify:t=>sendOne({k:'notify',v:t}),
+ say:t=>encSend(sendOne,{k:'say',v:t}),
+ notify:t=>encSend(sendOne,{k:'notify',v:t}),
  hash:async t=>{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));print([...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join(''))},
  password:()=>print(Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$'[n%58]).join('')),
  uuid:()=>print(crypto.randomUUID()),
- theme:n=>{const t={green:'#00ff41',blue:'#0a84ff',red:'#ff2d4a',amber:'#ffb000'};if(t[n])document.documentElement.style.setProperty('--c',t[n])},
+ theme:n=>{autoTheme=false;const t={green:'#00ff41',blue:'#0a84ff',red:'#ff2d4a',amber:'#ffb000'};if(t[n])document.documentElement.style.setProperty('--c',t[n])},
+ autotheme:n=>{autoTheme=n!=='off';applyAutoTheme();print('auto theme '+(autoTheme?'on':'off'))},
  sethome:()=>{if(!lastLoc)return print('no gps fix yet');homeLoc=lastLoc;print('home point set')},
  fence:n=>{if(!(+n>0))return print('fence <meters>');$('fence').value=n;print('geofence set to '+n+'m')},
- clipsend:t=>sendOne({k:'clipset',v:t}),
- clipget:()=>sendOne({k:'clipget'}),
+ clipsend:t=>encSend(sendOne,{k:'clipset',v:t}),
+ clipget:()=>encSend(sendOne,{k:'clipget'}),
  setpin:p=>{termPin=p;print('pin set')},
  lock:()=>{if(!termPin)return print('set a pin first: setpin <code>');termLocked=true;print('terminal locked')},
  unlock:p=>{if(p===termPin){termLocked=false;print('unlocked')}else print('wrong pin')},
@@ -203,14 +188,17 @@ const local={
  sessioninfo:()=>print('room '+ROOM+', conn: '+(conn?.open?'open':'closed')+', rtt '+(rtt==null?'-':rtt+'ms')),
  stealth:()=>document.body.classList.toggle('stealth'),
  vol:n=>{$('vW').volume=Math.max(0,Math.min(1,+n));$('vS').volume=Math.max(0,Math.min(1,+n))},
- stats:()=>print('peak '+peak.toFixed(2)+'  shakes '+shakes),
+ stats:()=>print('viewers '+conns.length),
  uptime:()=>print(((Date.now()-sessionStart)/60000).toFixed(1)+' min'),
  net:()=>print((navigator.onLine?'online':'offline')+' '+(navigator.connection?.effectiveType||'')),
  snapweb:()=>shot('vW','kenzii-webcam'),
  snapscr:()=>shot('vS','kenzii-screen'),
  recweb:()=>$('recW').click(),
  recscr:()=>$('recS').click(),
- reca:()=>$('recA').click()
+ reca:()=>$('recA').click(),
+ quality:n=>{$('qualitySel').value=n==='low'?'low':'high';$('qualitySel').dispatchEvent(new Event('change'));},
+ list:()=>print(conns.length+' viewer(s) connected'),
+ voice:()=>$('voiceBtn').click()
 };
 function runCmd(line){
  if(macroRec)macroRec.push(line);
@@ -223,20 +211,26 @@ $('cli').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){runCmd(e.target.value
 
 $('isL').onclick=()=>{
  $('pick').hidden=true;$('lap').hidden=false;
+ applyAutoTheme();
  peer=new Peer(ROOM+'-host');
- let webcamStream=null,screenStream=null;
- peer.on('open',()=>say('ready, waiting for phone...'));
+ let webcamStream=null,screenStream=null,qualityMode='high';
+ peer.on('open',()=>{
+  say('ready, waiting for phone...');
+  $('roomcode').textContent=ROOM;
+  QRCode.toCanvas($('qrcanvas'),ROOM,{width:180},()=>{});
+ });
  peer.on('connection',c=>{
   conns.push(c);conn=c;
   c.on('open',()=>{setLine('phone linked ('+conns.length+' viewer)','ok');print('[+] phone linked');
    if(webcamStream)peer.call(c.peer,webcamStream);
    if(screenStream)peer.call(c.peer,screenStream,{metadata:{type:'screen'}});
   });
-  c.on('data',onCmd);
+  c.on('data',async raw=>onCmd(await decMaybe(raw)));
   c.on('close',()=>{conns=conns.filter(x=>x!==c);setLine('a phone disconnected','bad')});
  });
  peer.on('error',e=>say('error: '+e.type));
  function setLine(t,cls){const d=$('statusline');const e=document.createElement('div');e.className=cls;e.textContent=t;d.append(e)}
+
  $('startbtn').onclick=async()=>{
   $('startbtn').disabled=true;$('startbtn').textContent='STARTING...';
   try{
@@ -259,37 +253,35 @@ $('isL').onclick=()=>{
    const sendBatt=()=>send({k:'battlvl',v:b.level});
    sendBatt();b.onlevelchange=sendBatt;
   }
-  if(window.DeviceMotionEvent?.requestPermission){try{await DeviceMotionEvent.requestPermission();await DeviceOrientationEvent.requestPermission()}catch(e){}}
-  addEventListener('deviceorientation',oL);addEventListener('deviceorientationabsolute',oL);
-  addEventListener('devicemotion',e=>{const g=e.acceleration,w=e.rotationRate;if(!g||g.x==null)return;
-   send({k:'s',o:lastO,a:[g.x,g.y,g.z],r:w?[w.alpha||0,w.beta||0,w.gamma||0]:[0,0,0],h:lastH,bat:null})});
   addEventListener('focus',()=>send({k:'focus',v:true}));
   addEventListener('blur',()=>send({k:'focus',v:false}));
   $('startbtn').textContent='RUNNING';
  };
- let lastO=[0,0,0],lastH=null;
- function oL(e){
-  if(e.webkitCompassHeading!=null)lastH=e.webkitCompassHeading;
-  else if(e.absolute&&e.alpha!=null){const[x,y]=rot([0,1,-1],quat(e.alpha,e.beta,e.gamma));lastH=(Math.atan2(x,y)/RD+360)%360}
-  if(e.type==='deviceorientation'&&e.beta!=null)lastO=[e.alpha||0,e.beta,e.gamma||0];
- }
- function onCmd(m){
+
+ async function onCmd(m){
+  if(!m)return;
   if(m.k==='say')speechSynthesis.speak(new SpeechSynthesisUtterance(m.v));
   if(m.k==='ping')sendOne({k:'pong',v:m.v});
   if(m.k==='notify'){if(Notification.permission==='granted')new Notification('KENZII',{body:m.v});else Notification.requestPermission().then(p=>{if(p==='granted')new Notification('KENZII',{body:m.v})})}
   if(m.k==='clipset')navigator.clipboard.writeText(m.v).catch(()=>{});
   if(m.k==='clipget')navigator.clipboard.readText().then(t=>sendOne({k:'clipval',v:t})).catch(()=>{});
+  if(m.k==='quality'){
+   qualityMode=m.v;
+   const track=screenStream?.getVideoTracks()[0];
+   if(track)track.applyConstraints({width:qualityMode==='low'?640:1280,frameRate:qualityMode==='low'?10:30}).catch(()=>{});
+  }
  }
 };
 
 $('isP').onclick=()=>{
  $('pick').hidden=true;$('tel').hidden=false;
+ applyAutoTheme();
  peer=new Peer();
  let tries=0;
  const tryConnect=()=>peer.on('open',()=>{
   conn=peer.connect(ROOM+'-host',{reliable:true});
   conn.on('open',()=>{say('linked');tries=0});
-  conn.on('data',onData);
+  conn.on('data',async raw=>onData(await decMaybe(raw)));
   conn.on('close',()=>{say('laptop lost, retrying...');tries++;setTimeout(tryConnect,Math.min(2000*tries,10000))});
  });
  tryConnect();
@@ -300,39 +292,34 @@ $('isP').onclick=()=>{
  peer.on('error',e=>say('error: '+e.type));
  setInterval(()=>sendOne({k:'ping',v:Date.now()}),4000);
  ['help','ping','stats','exportlog'].forEach(n=>button('btns',n,()=>runCmd(n)));
- [['MY VIEW',55],['TOP',90],['FRONT',0]].forEach(([n,v])=>button('views',n,()=>el=v));
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!==b.dataset.t));
- draw();
 };
 
 function onData(m){
+ if(!m)return;
  if(m.k==='gps'){
   lastLoc=[m.lat,m.lon];
   $('gpsout').textContent='lat '+m.lat.toFixed(6)+'  lon '+m.lon.toFixed(6);
   $('gpslink').href='https://maps.google.com/?q='+m.lat+','+m.lon;
   print('[gps] https://maps.google.com/?q='+m.lat+','+m.lon);
   if(homeLoc){
-   const R=6371000,p1=homeLoc[0]*RD,p2=m.lat*RD,dp=(m.lat-homeLoc[0])*RD,dl=(m.lon-homeLoc[1])*RD;
+   const R=6371000,RD=Math.PI/180,p1=homeLoc[0]*RD,p2=m.lat*RD,dp=(m.lat-homeLoc[0])*RD,dl=(m.lon-homeLoc[1])*RD;
    const x=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2,d=R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
    if(d>+$('fence').value)print('[geofence] laptop is '+d.toFixed(0)+'m from home point');
   }
  }
  if(m.k==='battlvl'){
   $('batt').textContent='laptop battery: '+Math.round(m.v*100)+'%';
-  $('battpct').textContent=Math.round(m.v*100)+'%';
   if(m.v<0.15){$('battAlert').style.display='block';beep(400,.3,.2)}else $('battAlert').style.display='none';
  }
- if(m.k==='pong'){rtt=Date.now()-m.v;setSignal();print('ping '+rtt+' ms')}
+ if(m.k==='pong'){
+  rtt=Date.now()-m.v;setSignal();
+  netHist.push(rtt);if(netHist.length>150)netHist.shift();
+  drawNetGraph();
+  print('ping '+rtt+' ms');
+ }
  if(m.k==='focus')$('focusState').textContent='laptop screen: '+(m.v?'active':'away/minimized');
  if(m.k==='clipval'){navigator.clipboard.writeText(m.v).catch(()=>{});print('clipboard received and copied')}
- if(m.k==='s'){
-  const first=!q;q=quat(...m.o);if(first)align();
-  const a=Math.hypot(...m.a),up=rot([0,0,1],q)[2];peak=Math.max(peak,a);
-  if(a>12&&Date.now()-lastShake>800){shakes++;lastShake=Date.now()}
-  graph('gA',m.a);graph('gR',m.r);if(m.h!=null)compass(m.h);
-  $('data').textContent='alpha '+m.o[0].toFixed(0)+'  beta '+m.o[1].toFixed(0)+'  gamma '+m.o[2].toFixed(0)+'\nmovement '+a.toFixed(2)+'  peak '+peak.toFixed(2)+'  shakes '+shakes+'\nposture: '+(up>.85?'flat, screen up':up<-.85?'face down':Math.abs(up)<.35?'upright':'tilted');
-  if(csvLog)csvLog.push([Date.now(),...m.o,...m.a,...m.r,m.h??'',''].join(','));
- }
 }
 
 function startVU(stream){
@@ -346,10 +333,18 @@ function startVU(stream){
  loop();
 }
 
+function overlayFrame(v){
+ const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+ const x=c.getContext('2d');x.drawImage(v,0,0);
+ x.fillStyle='#0f0';x.font='20px monospace';
+ const gpsTxt=lastLoc?lastLoc[0].toFixed(5)+','+lastLoc[1].toFixed(5):'no gps';
+ x.fillText(new Date().toLocaleString()+' | '+gpsTxt,10,c.height-15);
+ return c;
+}
 function shot(videoId,name){
  const v=$(videoId);if(!v.videoWidth)return print('no stream yet');
- const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
- c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>save(b,name+'-'+Date.now()+'.png'));
+ const c=overlayFrame(v);
+ c.toBlob(b=>save(b,name+'-'+Date.now()+'.png'));
 }
 $('shotW').onclick=()=>shot('vW','kenzii-webcam');
 $('shotS').onclick=()=>shot('vS','kenzii-screen');
@@ -360,9 +355,16 @@ function toggleRec(videoId,btnId,label){
  if(btnId==='recW'&&recW){recW.stop();recW=null;btn.textContent=label;return}
  if(btnId==='recS'&&recS){recS.stop();recS=null;btn.textContent=label;return}
  if(!v.srcObject)return print('no stream yet');
- const parts=[],r=new MediaRecorder(v.srcObject);
+ const canvas=document.createElement('canvas');canvas.width=v.videoWidth||640;canvas.height=v.videoHeight||480;
+ const ctx=canvas.getContext('2d');
+ let raf;
+ const drawLoop=()=>{if(v.videoWidth){canvas.width=v.videoWidth;canvas.height=v.videoHeight;const f=overlayFrame(v);ctx.drawImage(f,0,0)}raf=requestAnimationFrame(drawLoop)};
+ drawLoop();
+ const outStream=canvas.captureStream(30);
+ v.srcObject.getAudioTracks().forEach(t=>outStream.addTrack(t));
+ const parts=[],r=new MediaRecorder(outStream);
  r.ondataavailable=e=>parts.push(e.data);
- r.onstop=()=>save(new Blob(parts,{type:r.mimeType}),(btnId==='recW'?'kenzii-webcam-':'kenzii-screen-')+Date.now()+(r.mimeType.includes('mp4')?'.mp4':'.webm'));
+ r.onstop=()=>{cancelAnimationFrame(raf);save(new Blob(parts,{type:r.mimeType}),(btnId==='recW'?'kenzii-webcam-':'kenzii-screen-')+Date.now()+(r.mimeType.includes('mp4')?'.mp4':'.webm'))};
  r.start();btn.textContent='STOP';if(btnId==='recW')recW=r;else recS=r;
 }
 $('recW').onclick=()=>toggleRec('vW','recW','REC WEBCAM');
@@ -377,6 +379,24 @@ $('recA').onclick=()=>{
  r.start();recA=r;$('recA').textContent='STOP';
 };
 $('stealthBtn').onclick=()=>document.body.classList.toggle('stealth');
+
+$('qualitySel').onchange=()=>encSend(sendOne,{k:'quality',v:$('qualitySel').value});
+
+$('voiceBtn').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR)return print('speech recognition not supported');
+ const rec=new SR();rec.continuous=false;rec.lang='en-US';
+ rec.onresult=e=>{
+  const text=e.results[0][0].transcript.toLowerCase();
+  print('[voice] '+text);
+  if(text.includes('snap screen'))shot('vS','kenzii-screen');
+  else if(text.includes('snap webcam'))shot('vW','kenzii-webcam');
+  else if(text.includes('record screen'))$('recS').click();
+  else if(text.includes('stop'))speechSynthesis.cancel();
+  else runCmd(text);
+ };
+ rec.start();
+};
 
 function buildMax(videoId){
  const src=$(videoId).srcObject;if(!src)return print('no stream yet');
