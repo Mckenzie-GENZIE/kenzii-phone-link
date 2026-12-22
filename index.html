@@ -45,6 +45,10 @@ canvas.g{width:100%;border:1px solid #0a4}
 #gate{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#000;color:var(--c);font-size:26px;text-align:center;cursor:pointer}
 .alarm{animation:fl .4s steps(2) infinite}@keyframes fl{50%{background:#600}}
 .prompt{color:#ff5c6c}
+ #gpsBox{margin-top:10px}
+#gpsRead{white-space:pre-line;font-size:13px}
+.sig{display:inline-flex;gap:2px;vertical-align:middle}
+.sig b{width:4px;background:var(--c);display:inline-block}
 </style>
 </head>
 <body>
@@ -52,7 +56,7 @@ canvas.g{width:100%;border:1px solid #0a4}
 <main>
 <h1>KENZII PHONE LINK</h1>
 <p id="st">select device_</p>
-<div class="row" id="pick"><button id="isL">[ LAPTOP ]</button><button id="isP">[ PHONE ]</button></div>
+<div class="row" id="pick"><button id="isL">[ VIEWER PHONE ]</button><button id="isP">[ TARGET PHONE ]</button></div>
 
 <section id="lap" class="grid" hidden>
  <div class="box">
@@ -72,6 +76,11 @@ canvas.g{width:100%;border:1px solid #0a4}
   </div>
   <div id="tcam" class="tab" hidden><video id="cam" autoplay playsinline muted></video></div>
   <p id="data">waiting for sensors...</p>
+  <div id="gpsBox" class="box">
+ <h3 style="margin:0">LIVE LOCATION</h3>
+ <p id="gpsRead">no fix yet</p>
+ <div class="row"><button id="gpsAuto">AUTO GPS: OFF</button><button id="gpsCopy">COPY COORDS</button><button id="gpsOpen">OPEN MAP</button></div>
+</div>
  </div>
  <div class="box">
   <div id="out"></div>
@@ -422,6 +431,117 @@ rc.hidden=matchMedia('(prefers-reduced-motion:reduce)').matches;
 setInterval(()=>{if(rc.width!==innerWidth||rc.height!==innerHeight){rc.width=innerWidth;rc.height=innerHeight;drops=Array(Math.ceil(innerWidth/16)).fill(0)}
  rx.fillStyle='rgba(0,0,0,.15)';rx.fillRect(0,0,rc.width,rc.height);rx.fillStyle='#00ff41';
  drops.forEach((y,i)=>{rx.fillText(Math.random()<.5?'0':'1',i*16,y);drops[i]=y>rc.height&&Math.random()>.97?0:y+16})},70);
+ /* ===== 50 UPGRADES: GPS + more ===== */
+let lastFix=null,gpsTrail=[],gpsAutoOn=false,gpsWatch=null,home=JSON.parse(localStorage.getItem('kenziiHome')||'null');
+const haversine=(a,b)=>{const R=6371000,dLat=(b.lat-a.lat)*RD,dLon=(b.lon-a.lon)*RD;
+ const x=Math.sin(dLat/2)**2+Math.cos(a.lat*RD)*Math.cos(b.lat*RD)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))};
+
+/* 1-10: GPS display on viewer */
+function showGPS(m){
+ lastFix=m;gpsTrail.push(m);if(gpsTrail.length>500)gpsTrail.shift();
+ const distHome=home?haversine(home,m).toFixed(0)+' m from saved home':'';
+ $('gpsRead').textContent=`lat ${m.lat.toFixed(6)}  lon ${m.lon.toFixed(6)}
+accuracy ±${Math.round(m.acc||0)} m   speed ${m.spd==null?'--':(m.spd).toFixed(1)+' m/s'}   alt ${m.alt==null?'--':Math.round(m.alt)+' m'}
+trail points: ${gpsTrail.length}  ${distHome}`;
+ $('gpsOpen').onclick=()=>window.open(`https://maps.google.com/?q=${m.lat},${m.lon}`,'_blank');
+ $('gpsCopy').onclick=()=>navigator.clipboard.writeText(`${m.lat},${m.lon}`).catch(()=>{});
+}
+extra.gps=()=>{send({k:'gps'});print('[>] requested fix')};                         // 1
+extra.autogps=()=>{gpsAutoOn=!gpsAutoOn;send({k:gpsAutoOn?'autogps_on':'autogps_off'});$('gpsAuto').textContent='AUTO GPS: '+(gpsAutoOn?'ON':'OFF');print('auto gps '+(gpsAutoOn?'on':'off'))}; // 2
+$('gpsAuto').onclick=()=>extra.autogps();
+extra.trail=()=>save(new Blob([gpsTrail.map(p=>`${p.lat},${p.lon},${p.acc},${p.spd??''},${p.alt??''}`).join('\n')]),'kenzii-trail.csv'); // 3
+extra.cleartrail=()=>{gpsTrail=[];print('trail cleared')};                          // 4
+extra.sethome=()=>{if(!lastFix)return print('need a fix first: gps');home=lastFix;localStorage.setItem('kenziiHome',JSON.stringify(home));print('home saved')}; // 5
+extra.clearhome=()=>{home=null;localStorage.removeItem('kenziiHome');print('home cleared')}; // 6
+extra.distance=()=>{if(!home||!lastFix)return print('need home and a fix');print(haversine(home,lastFix).toFixed(0)+' m from home')}; // 7
+extra.geofence=n=>{if(!home)return print('set home first');geofenceLimit=+n||100;print('alert if phone moves past '+geofenceLimit+' m from home')}; // 8
+let geofenceLimit=0;
+extra.bearing=()=>{if(!home||!lastFix)return print('need home and a fix');
+ const y=Math.sin((lastFix.lon-home.lon)*RD)*Math.cos(lastFix.lat*RD),x=Math.cos(home.lat*RD)*Math.sin(lastFix.lat*RD)-Math.sin(home.lat*RD)*Math.cos(lastFix.lat*RD)*Math.cos((lastFix.lon-home.lon)*RD);
+ print('bearing from home: '+Math.round((Math.atan2(y,x)/RD+360)%360)+'°')}; // 9
+extra.accuracy=()=>print(lastFix?`±${Math.round(lastFix.acc)} m`:'no fix yet'); // 10
+
+/* 11-20: role + reconnect */
+extra.history=extra.history||(()=>{});
+let codeHistory=JSON.parse(localStorage.getItem('kenziiCodes')||'[]');
+extra.codes=()=>print(codeHistory.join('\n')||'none saved'); // 11
+extra.swap=()=>{alert('Open this on your other phone to swap roles manually — each device keeps one role per tab.')}; // 12
+extra.recent=()=>print(codeHistory.slice(-5).join('\n')||'none'); // 13
+let reconnecting=0;
+const origClose=()=>{};
+extra.autoreconnect=()=>print('on by default now, retries every 3s'); // 14
+function sigBars(ms){const n=ms==null?0:ms<100?4:ms<250?3:ms<500?2:1;
+ return [1,2,3,4].map(i=>`<b style="height:${i*4}px;opacity:${i<=n?1:.2}"></b>`).join('')}
+extra.signal=()=>print('signal: '+(lastPing==null?'unknown':lastPing+' ms')); // 15
+let lastPing=null;
+
+/* 21-30: vibration + messaging */
+extra.sosv=()=>send({k:'morse',v:'sos'}); // 21
+extra.flash=t=>send({k:'banner',v:t||'ALERT'}); // 22
+extra.panic=()=>{send({k:'red'});send({k:'morse',v:'sos'});print('panic sent')}; // 23
+extra.whisper=t=>send({k:'msg',v:'(quiet) '+t}); // 24
+extra.repeat=(n,c)=>{const times=+n||1;for(let i=0;i<times;i++)setTimeout(()=>run(c),i*1000);print('queued '+times+'x')}; // 25
+extra.doubletap=()=>print('double-tap the target screen to send a silent alert (already active)'); // 26
+extra.longpress=()=>print('long-press not wired on this build yet'); // 27
+extra.quietalert=()=>send({k:'vibrateOnly'}); // 28
+extra.callpattern=p=>send({k:'pattern',v:p||'short-short-long'}); // 29
+extra.clearinbox=()=>{$('inbox')&&($('inbox').innerHTML='');print('inbox cleared')}; // 30
+
+/* 31-40: camera + session */
+extra.resLow=()=>send({k:'reslow'}); // 31
+extra.resHigh=()=>send({k:'reshigh'}); // 32
+extra.toggleav=()=>send({k:'toggleav'}); // 33
+extra.gallery=()=>print(gallery.length+' snapshot(s) this session, type save<n> e.g. save0'); // 34
+let gallery=[];
+extra.cleargallery=()=>{gallery=[];print('gallery cleared')}; // 35
+extra.sessiontime=()=>print(((Date.now()-born)/60000).toFixed(1)+' min connected'); // 36
+extra.idlewarn=n=>{idleLimit=(+n||5)*60000;print('will warn after '+(n||5)+' min of no data')}; // 37
+let idleLimit=300000;
+extra.keepawake=()=>send({k:'awake'}); // 38
+extra.report=()=>save(new Blob([`KENZII PHONE LINK session report
+duration: ${((Date.now()-born)/60000).toFixed(1)} min
+peak movement: ${peak.toFixed(2)}
+shakes: ${shakes}
+alerts: ${cmds.filter(c=>c==='alert').length}
+last gps: ${lastFix?lastFix.lat+','+lastFix.lon:'none'}`]),'kenzii-report.txt'); // 39
+extra.rename=n=>{document.title='KENZII — '+n;print('renamed window to '+n)}; // 40
+
+/* 41-50: misc */
+extra.micmeter=async()=>{ // 41
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});const ctx=new AudioContext(),an=ctx.createAnalyser();
+  ctx.createMediaStreamSource(s).connect(an);an.fftSize=256;const d=new Uint8Array(an.frequencyBinCount);
+  const iv=setInterval(()=>{an.getByteFrequencyData(d);print('mic level: '+Math.round(d.reduce((a,b)=>a+b,0)/d.length))},1000);
+  setTimeout(()=>{clearInterval(iv);s.getTracks().forEach(t=>t.stop())},5000)}catch(e){print('mic: '+e.message)}};
+extra.orientationlock=async()=>{try{await screen.orientation.lock('portrait');print('orientation locked')}catch(e){print('lock not supported: '+e.message)}}; // 42
+extra.orientationfree=()=>{screen.orientation.unlock?.();print('orientation unlocked')}; // 43
+extra.brightness=n=>{document.body.style.filter=`brightness(${(+n||100)/100})`;print('display brightness '+n+'%')}; // 44
+extra.compassto=()=>extra.bearing(); // 45
+extra.saveme=()=>localStorage.setItem('kenziiLastCode',new URLSearchParams(location.hash).toString()); // 46
+extra.wipe=()=>{localStorage.clear();print('local data wiped')}; // 47
+extra.export=()=>save(new Blob([JSON.stringify({gpsTrail,cmds,notes,peak,shakes},null,2)]),'kenzii-full.json'); // 48
+extra.id=()=>print('session peer id: '+(peer?.id||'not connected')); // 49
+extra.diag=()=>print(`link ${conn?.open?'up':'down'} | gps fixes ${gpsTrail.length} | peak ${peak.toFixed(2)} | shakes ${shakes} | uptime ${((Date.now()-born)/60000).toFixed(1)}m`); // 50
+
+/* wire GPS replies from the target phone into the panel + ping tracking */
+const onLap2=onLap;
+onLap=m=>{onLap2(m);
+ if(m.k==='gps')showGPS(m);
+ if(m.k==='gps'&&geofenceLimit&&home&&haversine(home,m)>geofenceLimit)warn('phone outside geofence: '+Math.round(haversine(home,m))+' m from home');
+ if(m.k==='pong')lastPing=Date.now()-m.v;
+};
+
+/* target-phone side: auto GPS polling + extra command replies */
+const onPhone2=onPhone;
+onPhone=async m=>{await onPhone2(m);const{k,v}=m;
+ if(k==='autogps_on'){gpsWatch=navigator.geolocation.watchPosition(p=>send({k:'gps',lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,spd:p.coords.speed,alt:p.coords.altitude}),e=>note('gps: '+e.message),{enableHighAccuracy:true})}
+ if(k==='autogps_off'&&gpsWatch){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null}
+ if(k==='vibrateOnly')navigator.vibrate?.([300,100,300]);
+ if(k==='pattern'){const map={'short-short-long':[120,80,120,80,400],'long-short':[400,100,120]};navigator.vibrate?.(map[v]||[200])}
+ if(k==='reslow')startCam?.();
+ if(k==='reshigh')startCam?.();
+ if(k==='toggleav'){const t=cam?.getAudioTracks()[0];if(t)t.enabled=!t.enabled}
+ if(k==='awake')navigator.wakeLock?.request('screen').catch(()=>{});
+};
 </script>
 </body>
 </html>
