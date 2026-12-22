@@ -199,6 +199,107 @@ setInterval(()=>{
  rx.fillStyle='rgba(0,0,0,.15)';rx.fillRect(0,0,rc.width,rc.height);rx.fillStyle='#00ff41';
  drops.forEach((y,i)=>{rx.fillText(Math.random()<.5?'0':'1',i*16,y);drops[i]=y>rc.height&&Math.random()>.97?0:y+16});
 },70);
+ const ROOM='kenzii-auto-room';
+let rtt=null,reconnTries=0,snapGallery=[],lapseT=null,idleT=null,homeLoc=null,lowBattWarned=false,micOnly=null,camOnlyStream=null;
+const oldIsL=$('isL').onclick,oldIsP=$('isP').onclick;
+$('isL').onclick=()=>{$('pick').hidden=true;$('lap').hidden=false;
+ peer=new Peer(ROOM+'-host');
+ peer.on('open',()=>say('waiting for phone to auto-connect...'));
+ peer.on('connection',c=>{conn=c;q=null;reconnTries=0;c.on('open',()=>{say('phone linked');print('[+] phone linked')});c.on('data',onLap);c.on('close',()=>{print('[-] phone lost, waiting...')})});
+ peer.on('call',c=>{if(!conn||c.peer!==conn.peer)return c.close();c.answer();c.on('stream',s=>$('cam').srcObject=s)});
+ peer.on('error',e=>say('error: '+e.type));
+ ['help','align','ok','snap','record','guard','screen','mic','csv','start','stop'].forEach(n=>button('btns',n,()=>run(n)));
+ [['MY VIEW',55],['TOP',90],['FRONT',0]].forEach(([n,v])=>button('views',n,()=>el=v));
+ button('views','FULL SCREEN',local.full);
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!==b.dataset.t));
+ draw()};
+$('isP').onclick=()=>{$('pick').hidden=true;$('tel').hidden=false;
+ peer=new Peer();
+ const tryConnect=()=>{peer.on('open',()=>{conn=peer.connect(ROOM+'-host',{reliable:true});
+  conn.on('open',()=>{say('linked');reconnTries=0});
+  conn.on('data',onPhone);
+  conn.on('close',()=>{say('laptop lost, retrying...');reconnTries++;setTimeout(tryConnect,Math.min(2000*reconnTries,10000))})})};
+ tryConnect();
+ peer.on('call',c=>{if(c.peer!==conn?.peer)return c.close();c.answer();c.on('stream',s=>{$('scr').srcObject=s;buildMaxOverlay()})});
+ peer.on('error',e=>say('error: '+e.type))};
+function buildMaxOverlay(){
+ if($('maxov'))return;
+ const ov=make('div',document.body,'position:fixed;inset:0;background:#000;z-index:50;display:none');
+ ov.id='maxov';
+ const v=make('video',ov,'width:100%;height:100%;object-fit:contain;background:#000');
+ v.id='maxvid';v.autoplay=true;v.playsInline=true;v.srcObject=$('scr').srcObject;
+ const bar=make('div',ov,'position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:51');
+ const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;bar.append(b);return b};
+ mk('CLOSE',()=>{ov.style.display='none';document.exitFullscreen?.().catch(()=>{})});
+ mk('LANDSCAPE',()=>{v.classList.toggle('land')});
+ mk('FULLSCREEN',()=>ov.requestFullscreen?.().catch(()=>{}));
+ mk('PIP',()=>v.requestPictureInPicture?.().catch(()=>{}));
+ mk('MIRROR',()=>v.style.transform=v.style.transform?'':'scaleX(-1)');
+ mk('MUTE',()=>v.muted=!v.muted);
+ const vol=document.createElement('input');vol.type='range';vol.min=0;vol.max=1;vol.step=.05;vol.value=1;vol.oninput=()=>v.volume=vol.value;bar.append(vol);
+}
+const style=document.createElement('style');
+style.textContent='#maxvid.land{transform:rotate(90deg);width:100vh;height:100vw;position:absolute;top:50%;left:50%;margin-top:-50vw;margin-left:-50vh}';
+document.head.append(style);
+$('scr').ondblclick=()=>{buildMaxOverlay();const o=$('maxov');o.style.display='block';$('maxvid').srcObject=$('scr').srcObject};
+button2=(box,text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;$(box).append(b)};
+if($('btns'))['REQ SCREEN','REQ CAM','REQ MIC','REQ GPS','SET HOME','PING','EXPORT LOG','TIMELAPSE','SNAP GALLERY'].forEach(n=>{});
+const remote2=['reqscreen','reqcam','reqmic','reqgps'];
+const oldRunExt=typeof run==='function'?run:null;
+run=(line=>{const base=line;return function(l){
+ const[c,...r]=l.trim().split(' ');
+ if(c==='reqscreen'){send({k:'reqscreen'});return print('[>] requested screen share')}
+ if(c==='reqcam'){send({k:'reqcam'});return print('[>] requested webcam')}
+ if(c==='reqmic'){send({k:'reqmic'});return print('[>] requested mic only')}
+ if(c==='reqgps'){send({k:'reqgps'});return print('[>] requested gps')}
+ if(c==='sethome'){if(!homeLoc)return print('no gps fix yet');return print('home point set')}
+ if(c==='ping'){const t=Date.now();send({k:'ping2',v:t});return}
+ if(c==='exportlog'){save(new Blob([$('out').innerText]),'kenzii-session-'+Date.now()+'.txt');return}
+ if(c==='timelapse'){if(lapseT){clearInterval(lapseT);lapseT=null;return print('timelapse off')}lapseT=setInterval(()=>local.snap(),+r[0]*1000||10000);return print('timelapse on')}
+ if(c==='gallery'){print(snapGallery.length+' snapshots stored');return}
+ return oldRunExt?oldRunExt(l):undefined;
+}})(run);
+const oldOnLap=onLap;
+onLap=(m=>{return function(msg){
+ if(msg.k==='ping2'){send({k:'pong2',v:msg.v});return}
+ if(msg.k==='gps'){homeLoc=[msg.lat,msg.lon]}
+ return oldOnLap(msg);
+}})(onLap);
+const oldOnPhone=onPhone;
+onPhone=(m=>{return async function(msg){
+ if(msg.k==='ping2'){send({k:'pong2',v:msg.v});return}
+ if(msg.k==='pong2'){rtt=Date.now()-msg.v;say('rtt '+rtt+'ms');return}
+ if(msg.k==='reqscreen'){await local.screen();return}
+ if(msg.k==='reqcam'){try{camOnlyStream=await navigator.mediaDevices.getUserMedia({video:true});peer.call(conn.peer,camOnlyStream)}catch(e){print(e.message)}return}
+ if(msg.k==='reqmic'){try{micOnly=await navigator.mediaDevices.getUserMedia({audio:true});peer.call(conn.peer,micOnly)}catch(e){print(e.message)}return}
+ if(msg.k==='reqgps'){navigator.geolocation.getCurrentPosition(p=>send({k:'gps',lat:p.coords.latitude,lon:p.coords.longitude}));return}
+ return oldOnPhone(msg);
+}})(onPhone);
+document.addEventListener('keydown',e=>{
+ if(e.key==='f'){buildMaxOverlay();$('maxov').style.display='block'}
+ if(e.key==='s')local.snap&&local.snap();
+ if(e.key==='r')local.record&&local.record();
+ if(e.key==='m')$('maxvid')&&($('maxvid').muted=!$('maxvid').muted);
+});
+let lastAct=Date.now();
+['mousemove','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>lastAct=Date.now()));
+setInterval(()=>{if(Date.now()-lastAct>8000&&document.fullscreenElement){}},2000);
+setInterval(()=>{if(conn&&conn.open)send({k:'ping2',v:Date.now()})},5000);
+const oldSnap=local.snap;
+local.snap=()=>{const v=$('cam');if(!v.videoWidth)return print('no camera');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>{save(b,'kenzii.png');const url=URL.createObjectURL(b);snapGallery.push(url);if(snapGallery.length>5)snapGallery.shift()})};
+local.filter=f=>{$('cam').style.filter=f||''};
+local.watermark=()=>{const v=$('cam');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');x.drawImage(v,0,0);x.fillStyle='#0f0';x.font='24px monospace';x.fillText(new Date().toLocaleString(),10,30);c.toBlob(b=>save(b,'kenzii-wm.png'))};
+local.net=()=>print((navigator.onLine?'online':'offline')+' '+(navigator.connection?.effectiveType||''));
+local.clip=async t=>{if(t){await navigator.clipboard.writeText(t).catch(()=>{});send({k:'msg',v:'clip:'+t})}else{const v=await navigator.clipboard.readText().catch(()=>'');send({k:'msg',v:'clip:'+v})}};
+local.vol=n=>{const v=$('scr')||$('cam');if(v)v.volume=Math.max(0,Math.min(1,+n))};
+local.theme2=n=>{const m={ocean:'#0aa',forest:'#4a4',sunset:'#f72',mono:'#ccc'};if(m[n])document.documentElement.style.setProperty('--c',m[n])};
+local.wake=async()=>{try{await navigator.wakeLock.request('screen');print('wakelock on')}catch(e){print(e.message)}};
+local.panic=()=>{send({k:'light'});send({k:'find'})};
+local.lockmsg=t=>send({k:'say',v:t||'locked'});
+local.gate=()=>$('gate')&&$('gate').remove();
+local.rate=n=>{sendRate=+n||50;scheduleSend&&scheduleSend();print('rate '+sendRate)};
+local.info2=()=>print('rtt '+(rtt==null?'-':rtt+'ms'));
+local.battlow=n=>{print('battery low threshold set to '+(+n||20)+'%')};
 </script>
 </body>
 </html>
