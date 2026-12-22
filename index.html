@@ -241,7 +241,9 @@ $('isL').onclick=()=>{$('pick').hidden=true;$('lap').hidden=false;
         'session code: '+code,'phone link: '+location.href.split('#')[0]+'#'+code,'type help to list commands'])});
  peer.on('connection',c=>{conn=c;q=null;c.on('open',()=>print('[+] phone linked'));c.on('data',onLap);c.on('close',()=>print('[-] phone lost'))});
  peer.on('call',c=>{if(!conn||c.peer!==conn.peer)return c.close();c.answer();c.on('stream',s=>$('cam').srcObject=s)});
- peer.on('error',e=>say('error: '+e.type));
+peer.on('error',e=>{say('error: '+e.type);
+ if(e.type==='peer-unavailable'){say('code not found, retrying in 3s...');setTimeout(()=>$('go').click(),3000)}
+})};
  ['help','align','ok','snap','record','guard','screen','mic','csv','start','stop'].forEach(n=>button('btns',n,()=>run(n)));
  [['MY VIEW',55],['TOP',90],['FRONT',0]].forEach(([n,v])=>button('views',n,()=>el=v));
  button('views','FULL SCREEN',local.full);
