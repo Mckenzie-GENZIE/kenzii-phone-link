@@ -7,15 +7,15 @@
 <style>
 :root{--c:#00ff41}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;padding:12px;background:#000;color:var(--c);font:14px ui-monospace,Consolas,monospace;transition:background .4s,color .4s}
+body{margin:0;padding:12px;background:#000;color:var(--c);font:14px ui-monospace,Consolas,monospace}
 main{max-width:1300px;margin:auto}h1{color:var(--c);text-shadow:0 0 10px var(--c)}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .box{border:1px solid var(--c);padding:12px;background:#000a02;min-width:0}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
 button,input,select{font:inherit;background:#001208;color:var(--c);border:1px solid var(--c);padding:10px}
 input{flex:1;min-width:0}button:hover{background:var(--c);color:#000}
-#out{height:300px;overflow:auto;white-space:pre-wrap;color:var(--c)}
-video{width:100%;max-height:340px;border:1px solid #0a4;background:#000;cursor:pointer}
+#out{height:260px;overflow:auto;white-space:pre-wrap;color:var(--c)}
+video{width:100%;max-height:300px;border:1px solid #0a4;background:#000;cursor:pointer}
 #rain{position:fixed;inset:0;pointer-events:none;opacity:.12;z-index:0}
 .prompt{color:#ff5c6c}
 #startbtn{font-size:28px;padding:30px;width:100%;margin-top:20px}
@@ -37,9 +37,12 @@ body.stealth video{max-height:100vh;border:0}
 #qrbox canvas{background:#fff;padding:8px;border-radius:6px}
 #netgraph{width:100%;height:80px;border:1px solid #0a4}
 #viewerList div{border-bottom:1px dashed #0a4;padding:4px 0}
-body.daymode{background:#f4f4f4;color:#044}
-body.daymode .box{background:#fff;border-color:#044}
-body.daymode button,body.daymode input,body.daymode select{background:#eee;color:#044;border-color:#044}
+#transcript{height:80px;overflow:auto;border:1px solid #0a4;padding:6px;font-size:12px}
+#chatbox{height:180px;overflow:auto;border:1px solid #0a4;padding:6px}
+#chatbox .me{color:#0af;text-align:right}
+#chatbox .them{color:var(--c)}
+#scrub{width:100%}
+#scrubout{font-size:12px;white-space:pre-line}
 </style>
 </head>
 <body>
@@ -59,18 +62,24 @@ body.daymode button,body.daymode input,body.daymode select{background:#eee;color
 
 <section id="tel" class="grid" hidden>
  <div class="box">
-  <div class="row"><button data-t="tcam">LAPTOP VIEW</button><button data-t="tgps">GPS</button><button data-t="tviewers">VIEWERS</button></div>
+  <div class="row"><button data-t="tcam">LAPTOP VIEW</button><button data-t="tgps">GPS</button><button data-t="tviewers">VIEWERS</button><button data-t="tchat">CHAT</button><button data-t="treplay">REPLAY</button></div>
   <div id="tcam" class="tab">
    <div id="battAlert">LAPTOP BATTERY LOW</div>
    <div class="row">
     <button id="shotW">SNAP WEBCAM</button><button id="recW">REC WEBCAM</button>
     <button id="shotS">SNAP SCREEN</button><button id="recS">REC SCREEN</button>
-    <button id="recA">REC AUDIO</button><button id="stealthBtn">STEALTH</button>
+    <button id="recA">REC AUDIO</button><button id="recMerge">REC MERGED</button>
+    <button id="stealthBtn">STEALTH</button>
+   </div>
+   <div class="row">
     <select id="qualitySel"><option value="high">HIGH QUALITY</option><option value="low">LOW LATENCY</option></select>
+    <select id="themeSel"><option value="green">MATRIX GREEN</option><option value="purple">CYBERPUNK PURPLE</option><option value="red">BLOOD RED</option><option value="blue">ICE BLUE</option></select>
+    <select id="alertSel"><option value="beep">BEEP</option><option value="chime">CHIME</option><option value="alarm">ALARM</option></select>
     <button id="voiceBtn">VOICE CMD</button>
    </div>
    <p>laptop webcam</p><video id="vW" autoplay playsinline></video>
    <div id="vu"><div></div></div>
+   <p>live transcript</p><div id="transcript"></div>
    <p>laptop screen (click to maximize)</p><video id="vS" autoplay playsinline></video>
    <div id="batt"></div>
    <div id="focusState"></div>
@@ -83,6 +92,14 @@ body.daymode button,body.daymode input,body.daymode select{background:#eee;color
   </div>
   <div id="tviewers" class="tab" hidden>
    <div id="viewerList">no other viewers</div>
+  </div>
+  <div id="tchat" class="tab" hidden>
+   <div id="chatbox"></div>
+   <div class="row"><input id="chatin" placeholder="type a message, press Enter"></div>
+  </div>
+  <div id="treplay" class="tab" hidden>
+   <input id="scrub" type="range" min="0" max="0" value="0">
+   <div id="scrubout">no history yet</div>
   </div>
  </div>
  <div class="box">
@@ -101,7 +118,7 @@ const ROOM='kenzii-auto-room';
 const $=i=>document.getElementById(i);
 let peer,conn,conns=[],AC,sound=true,rtt=null,sessionStart=Date.now();
 let termLocked=false,termPin=null,macroRec=null,macros={},homeLoc=null,lastLoc=null;
-let netHist=[],cryptoKey=null,autoTheme=true;
+let netHist=[],cryptoKey=null,alertType='beep',history=[];
 
 const say=t=>$('st').textContent=t;
 const send=m=>{conns.forEach(c=>{if(c.open)c.send(m)})};
@@ -110,17 +127,21 @@ const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createOb
 const button=(box,text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;$(box).append(b)};
 const audio=()=>{AC=AC||new AudioContext();AC.resume()};
 addEventListener('pointerdown',audio);
+
 function beep(f=1200,d=.04,v=.05){if(!AC||!sound)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+function alertSound(){
+ if(!AC||!sound)return;
+ if(alertType==='beep')beep(1200,.08,.1);
+ else if(alertType==='chime'){beep(880,.1,.08);setTimeout(()=>beep(1320,.1,.08),120)}
+ else if(alertType==='alarm'){let i=0;const t=setInterval(()=>{beep(i%2?1500:900,.15,.15);if(++i>5)clearInterval(t)},180)}
+}
 function print(s){const d=document.createElement('div');$('out').append(d);d.textContent='['+new Date().toLocaleTimeString()+'] '+s;$('out').scrollTop=1e9;beep(2400,.005,.008)}
 setInterval(()=>{const s=Math.floor((Date.now()-sessionStart)/1000);$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
 function setSignal(){const s=$('sig');s.className='';if(rtt==null)return;s.classList.add(rtt<150?'sig-good':rtt<400?'sig-ok':'sig-bad')}
 
-function applyAutoTheme(){
- if(!autoTheme)return;
- const h=new Date().getHours();
- document.body.classList.toggle('daymode',h>=7&&h<18);
-}
-setInterval(applyAutoTheme,60000);
+const THEMES={green:'#00ff41',purple:'#b084ff',red:'#ff2d4a',blue:'#0aa'};
+$('themeSel').onchange=()=>document.documentElement.style.setProperty('--c',THEMES[$('themeSel').value]);
+$('alertSel').onchange=()=>alertType=$('alertSel').value;
 
 async function getKey(){
  if(cryptoKey)return cryptoKey;
@@ -151,13 +172,27 @@ function drawNetGraph(){
  c.stroke();
 }
 
-const DIRS={'~':['laptop','gps','system','viewers'],laptop:['snapweb','snapscr','recweb','recscr','reca','stealth','quality'],gps:['sethome','fence'],system:['stats','uptime','net','theme','autotheme','lock','unlock','macro'],viewers:['list']};
+function logHistory(entry){
+ history.push({t:Date.now(),...entry});
+ if(history.length>500)history.shift();
+ $('scrub').max=Math.max(0,history.length-1);
+ $('scrub').value=history.length-1;
+ updateScrubOut();
+}
+function updateScrubOut(){
+ const i=+$('scrub').value,e=history[i];
+ if(!e)return $('scrubout').textContent='no history yet';
+ $('scrubout').textContent=new Date(e.t).toLocaleTimeString()+'\n'+JSON.stringify(e,null,1).replace(/[{}\"]/g,'');
+}
+$('scrub').oninput=updateScrubOut;
+
+const DIRS={'~':['laptop','gps','system','viewers','chat'],laptop:['snapweb','snapscr','recweb','recscr','reca','recmerge','stealth','quality','theme2','alertsound'],gps:['sethome','fence'],system:['stats','uptime','net','lock','unlock','macro'],viewers:['list'],chat:['send']};
 let dir='~';
 const prompt_=()=>$('prompt').textContent='root@kenzii:'+(dir==='~'?'~':'~/'+dir)+'#';
 prompt_();
 
 const local={
- help:()=>print('dirs: '+Object.keys(DIRS).join(' ')+'\ntype: cd <dir>, ls, pwd, ping, say, notify, hash, password, uuid, theme, autotheme, sethome, clipsend, clipget, lock, unlock, macro, autosnap, exportlog, sessioninfo, stealth, vol, quality, list, voice'),
+ help:()=>print('dirs: '+Object.keys(DIRS).join(' ')+'\ntype: cd <dir>, ls, pwd, ping, say, notify, hash, password, uuid, theme2, alertsound, sethome, clipsend, clipget, lock, unlock, macro, autosnap, exportlog, sessioninfo, stealth, vol, quality, list, voice, chatsend'),
  ls:()=>print((DIRS[dir]||[]).join('  ')),
  pwd:()=>print('/root/'+dir),
  cd:a=>{a=a||'~';if(a==='..')a='~';if(!DIRS[a])return print('no such directory: '+a);dir=a;prompt_();print('switched to '+a)},
@@ -170,8 +205,8 @@ const local={
  hash:async t=>{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));print([...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join(''))},
  password:()=>print(Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$'[n%58]).join('')),
  uuid:()=>print(crypto.randomUUID()),
- theme:n=>{autoTheme=false;const t={green:'#00ff41',blue:'#0a84ff',red:'#ff2d4a',amber:'#ffb000'};if(t[n])document.documentElement.style.setProperty('--c',t[n])},
- autotheme:n=>{autoTheme=n!=='off';applyAutoTheme();print('auto theme '+(autoTheme?'on':'off'))},
+ theme2:n=>{if(THEMES[n]){document.documentElement.style.setProperty('--c',THEMES[n]);$('themeSel').value=n}},
+ alertsound:n=>{if(['beep','chime','alarm'].includes(n)){alertType=n;$('alertSel').value=n;print('alert sound set to '+n)}},
  sethome:()=>{if(!lastLoc)return print('no gps fix yet');homeLoc=lastLoc;print('home point set')},
  fence:n=>{if(!(+n>0))return print('fence <meters>');$('fence').value=n;print('geofence set to '+n+'m')},
  clipsend:t=>encSend(sendOne,{k:'clipset',v:t}),
@@ -196,9 +231,11 @@ const local={
  recweb:()=>$('recW').click(),
  recscr:()=>$('recS').click(),
  reca:()=>$('recA').click(),
- quality:n=>{$('qualitySel').value=n==='low'?'low':'high';$('qualitySel').dispatchEvent(new Event('change'));},
+ recmerge:()=>$('recMerge').click(),
+ quality:n=>{$('qualitySel').value=n==='low'?'low':'high';$('qualitySel').dispatchEvent(new Event('change'))},
  list:()=>print(conns.length+' viewer(s) connected'),
- voice:()=>$('voiceBtn').click()
+ voice:()=>$('voiceBtn').click(),
+ chatsend:t=>sendChat(t)
 };
 function runCmd(line){
  if(macroRec)macroRec.push(line);
@@ -209,11 +246,17 @@ function runCmd(line){
  print('command not found')}
 $('cli').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){runCmd(e.target.value);e.target.value=''}};
 
+function sendChat(t){
+ if(!t)return;
+ encSend(sendOne,{k:'chat',v:t});
+ const d=document.createElement('div');d.className='me';d.textContent=t;$('chatbox').append(d);$('chatbox').scrollTop=1e9;
+}
+$('chatin').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){sendChat(e.target.value);e.target.value=''}};
+
 $('isL').onclick=()=>{
  $('pick').hidden=true;$('lap').hidden=false;
- applyAutoTheme();
  peer=new Peer(ROOM+'-host');
- let webcamStream=null,screenStream=null,qualityMode='high';
+ let webcamStream=null,screenStream=null,recog=null,lastFrameData=null;
  peer.on('open',()=>{
   say('ready, waiting for phone...');
   $('roomcode').textContent=ROOM;
@@ -237,6 +280,8 @@ $('isL').onclick=()=>{
    webcamStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
    setLine('webcam + mic active','ok');
    conns.forEach(c=>peer.call(c.peer,webcamStream));
+   startMotionWatch(webcamStream);
+   startTranscript(webcamStream);
   }catch(e){setLine('webcam/mic failed: '+e.message,'bad')}
   try{
    screenStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
@@ -258,6 +303,37 @@ $('isL').onclick=()=>{
   $('startbtn').textContent='RUNNING';
  };
 
+ function startMotionWatch(stream){
+  const v=document.createElement('video');v.srcObject=stream;v.muted=true;v.play();
+  const c=document.createElement('canvas');c.width=160;c.height=90;const ctx=c.getContext('2d');
+  setInterval(()=>{
+   if(!v.videoWidth)return;
+   ctx.drawImage(v,0,0,160,90);
+   const data=ctx.getImageData(0,0,160,90).data;
+   if(lastFrameData){
+    let diff=0;
+    for(let i=0;i<data.length;i+=40)diff+=Math.abs(data[i]-lastFrameData[i]);
+    if(diff>8000){
+     send({k:'motion'});
+     webcamStream&&conns.forEach(cn=>{});
+    }
+   }
+   lastFrameData=data;
+  },1500);
+ }
+ function startTranscript(stream){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR||!stream.getAudioTracks().length)return;
+  recog=new SR();recog.continuous=true;recog.interimResults=true;recog.lang='en-US';
+  recog.onresult=e=>{
+   let text='';
+   for(let i=e.resultIndex;i<e.results.length;i++)text+=e.results[i][0].transcript;
+   send({k:'transcript',v:text});
+  };
+  recog.onend=()=>recog.start();
+  recog.start();
+ }
+
  async function onCmd(m){
   if(!m)return;
   if(m.k==='say')speechSynthesis.speak(new SpeechSynthesisUtterance(m.v));
@@ -265,17 +341,16 @@ $('isL').onclick=()=>{
   if(m.k==='notify'){if(Notification.permission==='granted')new Notification('KENZII',{body:m.v});else Notification.requestPermission().then(p=>{if(p==='granted')new Notification('KENZII',{body:m.v})})}
   if(m.k==='clipset')navigator.clipboard.writeText(m.v).catch(()=>{});
   if(m.k==='clipget')navigator.clipboard.readText().then(t=>sendOne({k:'clipval',v:t})).catch(()=>{});
+  if(m.k==='chat')print('[phone] '+m.v);
   if(m.k==='quality'){
-   qualityMode=m.v;
    const track=screenStream?.getVideoTracks()[0];
-   if(track)track.applyConstraints({width:qualityMode==='low'?640:1280,frameRate:qualityMode==='low'?10:30}).catch(()=>{});
+   if(track)track.applyConstraints({width:m.v==='low'?640:1280,frameRate:m.v==='low'?10:30}).catch(()=>{});
   }
  }
 };
 
 $('isP').onclick=()=>{
  $('pick').hidden=true;$('tel').hidden=false;
- applyAutoTheme();
  peer=new Peer();
  let tries=0;
  const tryConnect=()=>peer.on('open',()=>{
@@ -286,7 +361,7 @@ $('isP').onclick=()=>{
  });
  tryConnect();
  peer.on('call',c=>{c.answer();c.on('stream',s=>{
-  if(c.metadata&&c.metadata.type==='screen')$('vS').srcObject=s;
+  if(c.metadata&&c.metadata.type==='screen'){$('vS').srcObject=s;autoPip($('vS'))}
   else{$('vW').srcObject=s;startVU(s)}
  })});
  peer.on('error',e=>say('error: '+e.type));
@@ -295,6 +370,12 @@ $('isP').onclick=()=>{
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!==b.dataset.t));
 };
 
+function autoPip(v){
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&v.srcObject&&document.pictureInPictureEnabled)v.requestPictureInPicture().catch(()=>{});
+ });
+}
+
 function onData(m){
  if(!m)return;
  if(m.k==='gps'){
@@ -302,6 +383,7 @@ function onData(m){
   $('gpsout').textContent='lat '+m.lat.toFixed(6)+'  lon '+m.lon.toFixed(6);
   $('gpslink').href='https://maps.google.com/?q='+m.lat+','+m.lon;
   print('[gps] https://maps.google.com/?q='+m.lat+','+m.lon);
+  logHistory({type:'gps',lat:m.lat,lon:m.lon});
   if(homeLoc){
    const R=6371000,RD=Math.PI/180,p1=homeLoc[0]*RD,p2=m.lat*RD,dp=(m.lat-homeLoc[0])*RD,dl=(m.lon-homeLoc[1])*RD;
    const x=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2,d=R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
@@ -310,16 +392,19 @@ function onData(m){
  }
  if(m.k==='battlvl'){
   $('batt').textContent='laptop battery: '+Math.round(m.v*100)+'%';
-  if(m.v<0.15){$('battAlert').style.display='block';beep(400,.3,.2)}else $('battAlert').style.display='none';
+  logHistory({type:'battery',level:m.v});
+  if(m.v<0.15){$('battAlert').style.display='block';alertSound()}else $('battAlert').style.display='none';
  }
  if(m.k==='pong'){
   rtt=Date.now()-m.v;setSignal();
   netHist.push(rtt);if(netHist.length>150)netHist.shift();
   drawNetGraph();
-  print('ping '+rtt+' ms');
  }
  if(m.k==='focus')$('focusState').textContent='laptop screen: '+(m.v?'active':'away/minimized');
  if(m.k==='clipval'){navigator.clipboard.writeText(m.v).catch(()=>{});print('clipboard received and copied')}
+ if(m.k==='chat'){const d=document.createElement('div');d.className='them';d.textContent=m.v;$('chatbox').append(d);$('chatbox').scrollTop=1e9}
+ if(m.k==='motion'){print('[!] motion detected on laptop webcam');alertSound();logHistory({type:'motion'})}
+ if(m.k==='transcript'){$('transcript').textContent=m.v;$('transcript').scrollTop=1e9}
 }
 
 function startVU(stream){
@@ -349,7 +434,7 @@ function shot(videoId,name){
 $('shotW').onclick=()=>shot('vW','kenzii-webcam');
 $('shotS').onclick=()=>shot('vS','kenzii-screen');
 
-let recW=null,recS=null,recA=null;
+let recW=null,recS=null,recA=null,recMerge=null;
 function toggleRec(videoId,btnId,label){
  const v=$(videoId),btn=$(btnId);
  if(btnId==='recW'&&recW){recW.stop();recW=null;btn.textContent=label;return}
@@ -378,6 +463,29 @@ $('recA').onclick=()=>{
  r.onstop=()=>save(new Blob(parts,{type:r.mimeType}),'kenzii-audio-'+Date.now()+'.webm');
  r.start();recA=r;$('recA').textContent='STOP';
 };
+$('recMerge').onclick=()=>{
+ if(recMerge){recMerge.stop();recMerge=null;$('recMerge').textContent='REC MERGED';return}
+ const vw=$('vW'),vs=$('vS');
+ if(!vw.videoWidth&&!vs.videoWidth)return print('no streams yet');
+ const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
+ const ctx=canvas.getContext('2d');
+ let raf;
+ const drawLoop=()=>{
+  ctx.fillStyle='#000';ctx.fillRect(0,0,1280,720);
+  if(vs.videoWidth)ctx.drawImage(vs,0,0,853,720);
+  if(vw.videoWidth)ctx.drawImage(vw,853,0,427,720);
+  ctx.fillStyle='#0f0';ctx.font='18px monospace';
+  ctx.fillText(new Date().toLocaleString(),10,710);
+  raf=requestAnimationFrame(drawLoop);
+ };
+ drawLoop();
+ const outStream=canvas.captureStream(30);
+ (vw.srcObject?.getAudioTracks()||[]).forEach(t=>outStream.addTrack(t));
+ const parts=[],r=new MediaRecorder(outStream);
+ r.ondataavailable=e=>parts.push(e.data);
+ r.onstop=()=>{cancelAnimationFrame(raf);save(new Blob(parts,{type:r.mimeType}),'kenzii-merged-'+Date.now()+(r.mimeType.includes('mp4')?'.mp4':'.webm'))};
+ r.start();recMerge=r;$('recMerge').textContent='STOP';
+};
 $('stealthBtn').onclick=()=>document.body.classList.toggle('stealth');
 
 $('qualitySel').onchange=()=>encSend(sendOne,{k:'quality',v:$('qualitySel').value});
@@ -392,7 +500,6 @@ $('voiceBtn').onclick=()=>{
   if(text.includes('snap screen'))shot('vS','kenzii-screen');
   else if(text.includes('snap webcam'))shot('vW','kenzii-webcam');
   else if(text.includes('record screen'))$('recS').click();
-  else if(text.includes('stop'))speechSynthesis.cancel();
   else runCmd(text);
  };
  rec.start();
