@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KENZII PHONE LINK</title>
 <style>
-:root{--c:#00ff41;--c2:#0a84ff}
+:root{--c:#00ff41}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;padding:12px;background:#000;color:var(--c);font:14px ui-monospace,Consolas,monospace}
 main{max-width:1300px;margin:auto}h1{color:var(--c);text-shadow:0 0 10px var(--c)}
@@ -28,8 +28,17 @@ canvas.g{width:100%;border:1px solid #0a4}
 #ph .f{transform:translateZ(9px);background:linear-gradient(160deg,#001c0a,#0a5a27);padding-top:60px}
 #ph .b{transform:rotateY(180deg) translateZ(9px);background:linear-gradient(160deg,#9ca3af,#374151)}
 #clock{font-size:42px;color:#fff}
-#ph .isle{left:60px;top:10px;width:50px;height:16px;background:#000;border-radius:9px}
-#ph .lens{width:34px;height:34px;left:16px;border-radius:50%;background:radial-gradient(#334 20%,#000 60%);border:4px solid #d1d5db}
+#ph .isle{position:absolute;left:60px;top:10px;width:50px;height:16px;background:#000;border-radius:9px}
+#ph .cluster{position:absolute;left:14px;top:14px;width:110px;height:110px;background:linear-gradient(160deg,#2a2e38,#111319);border-radius:28px;box-shadow:0 0 0 2px #000 inset}
+#ph .lens{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a94ad 0%,#2a2e38 40%,#060708 70%);box-shadow:0 0 0 3px #d1d5db,0 0 10px rgba(0,0,0,.6) inset}
+#ph .lens::after{content:'';position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#9fd8ff55,transparent 60%)}
+#ph .lens.main{width:46px;height:46px;left:8px;top:8px}
+#ph .lens.ultra{width:32px;height:32px;left:62px;top:8px}
+#ph .lens.tele{width:32px;height:32px;left:8px;top:48px}
+#ph .lens.active{box-shadow:0 0 0 3px var(--c),0 0 14px var(--c)}
+#ph .torch{position:absolute;width:16px;height:16px;left:68px;top:52px;border-radius:50%;background:#2a2e38;box-shadow:0 0 0 2px #444 inset;transition:.2s}
+#ph .torch.on{background:#fffbe0;box-shadow:0 0 18px 6px #ffe98a,0 0 0 2px #fff inset}
+.xhair{position:absolute;inset:0;pointer-events:none}
 #sign{background:#c00;color:#fff;padding:12px;text-align:center}
 #cover{position:fixed;inset:0;z-index:9;display:grid;place-items:center;font-size:2rem;text-align:center}
 #rain{position:fixed;inset:0;pointer-events:none;opacity:.12;z-index:8}
@@ -52,7 +61,7 @@ canvas.g{width:100%;border:1px solid #0a4}
    <div id="stage"><div id="ph">
     <div class="e"></div>
     <div class="f"><div class="isle"></div><div style="position:static"><span id="clock"></span><br>KENZII<br><span id="batt"></span></div></div>
-    <div class="b"><div class="lens" style="top:18px"></div><div class="lens" style="top:66px"></div></div>
+    <div class="b"></div>
    </div></div>
    <div class="row" id="views"></div>
   </div>
@@ -88,7 +97,7 @@ canvas.g{width:100%;border:1px solid #0a4}
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=i=>document.getElementById(i),RD=Math.PI/180;
-let peer,conn,AC,sound=true,loop;
+let peer,conn,AC,sound=true,loop,vol=.7;
 const say=t=>$('st').textContent=t;
 const send=m=>{if(conn&&conn.open)conn.send(m)};
 const button=(box,text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;$(box).append(b)};
@@ -97,7 +106,7 @@ const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createOb
 
 /* sound */
 const audio=()=>{AC=AC||new AudioContext();AC.resume()};
-function beep(f=1200,d=.04,v=.05){if(!AC||!sound)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+function beep(f=1200,d=.04,v=.05){if(!AC||!sound)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=v*vol;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
 addEventListener('pointerdown',audio);
 addEventListener('keydown',()=>{audio();beep(700+Math.random()*800,.02,.02)});
 addEventListener('click',e=>{if(e.target.tagName==='BUTTON')beep()});
@@ -133,6 +142,16 @@ function compass(h){const c=$('cmp').getContext('2d');c.clearRect(0,0,440,440);c
  ['N','E','S','W'].forEach((n,i)=>{c.fillStyle=i?'#00ff41':'#f55';c.fillText(n,0,-150);c.rotate(Math.PI/2)});c.restore();
  c.fillStyle='#fff';c.font='40px monospace';c.textAlign='center';c.fillText(Math.round(h)+'°',220,232);c.fillRect(216,4,8,34)}
 
+/* ---- 3-lens cluster + torch glow on the 3D model ---- */
+const cluster=make('div',$('ph').querySelector('.b'),'');cluster.className='cluster';
+const lensMain=make('div',cluster,'');lensMain.className='lens main active';
+const lensUltra=make('div',cluster,'');lensUltra.className='lens ultra';
+const lensTele=make('div',cluster,'');lensTele.className='lens tele';
+const torchDot=make('div',cluster,'');torchDot.className='torch';
+function setLensVisual(n){[lensMain,lensUltra,lensTele].forEach(l=>l.classList.remove('active'));
+ ({1:lensMain,2:lensUltra,3:lensTele}[n])?.classList.add('active')}
+setInterval(()=>torchDot.classList.toggle('on',typeof torch!=='undefined'&&torch),200);
+
 function record(){const s=$('cam').srcObject;if(!s)return print('no camera');
  const parts=[],r=rec=new MediaRecorder(s);r.ondataavailable=e=>parts.push(e.data);
  r.onstop=()=>{rec=null;save(new Blob(parts,{type:r.mimeType}),'kenzii-'+Date.now()+(r.mimeType.includes('mp4')?'.mp4':'.webm'));print('video saved')};r.start();print('recording...')}
@@ -148,7 +167,7 @@ function onLap(m){
   $('data').textContent=`alpha ${m.o[0].toFixed(0)}  beta ${m.o[1].toFixed(0)}  gamma ${m.o[2].toFixed(0)}
 movement ${a.toFixed(2)}  peak ${peak.toFixed(2)}  shakes ${shakes}
 posture: ${up>.85?'flat, screen up':up<-.85?'face down':Math.abs(up)<.35?'upright':'tilted'}`;
-  if(csvLog)csvLog.push([Date.now(),...m.o,...m.a,...m.r,m.h??''].join(','))}
+  if(csvLog)csvLog.push([Date.now(),...m.o,...m.a,...m.r,m.h??'',m.bat??''].join(','))}
  if(m.k==='msg')print('[phone] '+m.v);
  if(m.k==='alert')alert_(m.v);
  if(m.k==='gps')print(`[gps] https://maps.google.com/?q=${m.lat},${m.lon}`);
@@ -159,12 +178,16 @@ posture: ${up>.85?'flat, screen up':up<-.85?'face down':Math.abs(up)<.35?'uprigh
 const DIRS={
  '~':['sensors','camera','alarm','tools','system'],
  sensors:['start','stop','align','status'],
- camera:['start','snap','record','flip','torch','night'],
+ camera:['start','snap','record','flip','torch','night','lens1','lens2','lens3','zoomin','zoomout','devices'],
  alarm:['arm','disarm','ok','guard','snooze'],
- tools:['msg','say','find','light','clock','sos','gps'],
- system:['stats','reset','uptime','net','matrix','full']
+ tools:['msg','say','find','light','clock','sos','gps','callme'],
+ system:['stats','reset','uptime','net','matrix','full','theme','volume','lock','unlock']
 };
 const prompt_=()=>$('prompt').textContent=`root@kenzii:${dir==='~'?'~':'~/'+dir}#`;
+
+let cross=null,termLocked=false,termPin=null;
+const filt=f=>$('cam').style.filter=$('cam').style.filter===f?'':f;
+const themes={green:'#00ff41',blue:'#0a84ff',red:'#ff2d4a',amber:'#ffb000',purple:'#b084ff'};
 
 const local={
  help:()=>print('dirs: '+Object.keys(DIRS).join(' ')+'\ntype: cd <dir>, ls, pwd, start, stop\nor any full command directly'),
@@ -184,14 +207,16 @@ const local={
  red:()=>document.documentElement.style.setProperty('--c','#ff2d4a'),
  snap:()=>{const v=$('cam');if(!v.videoWidth)return print('no camera');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>save(b,'kenzii.png'))},
  record:()=>rec?rec.stop():record(),
- csv:()=>{if(!csvLog){csvLog=['time,alpha,beta,gamma,ax,ay,az,ra,rb,rg,heading'];return print('logging, type csv again to save')}save(new Blob([csvLog.join('\n')]),'kenzii.csv');csvLog=null},
+ csv:()=>{if(!csvLog){csvLog=['time,alpha,beta,gamma,ax,ay,az,ra,rb,rg,heading,battery'];return print('logging, type csv again to save')}save(new Blob([csvLog.join('\n')]),'kenzii.csv');csvLog=null},
  screen:async()=>{if(!conn)return print('no phone');try{peer.call(conn.peer,await navigator.mediaDevices.getDisplayMedia({video:true}));print('sharing laptop screen')}catch(e){print(e.message)}},
  dump:()=>save(new Blob([$('out').innerText]),'kenzii-log.txt'),
  start:()=>{send({k:'startall'});print('[>] sent: start everything on phone')},
  stop:()=>{send({k:'stop'});print('[>] stop sent')},
  status:()=>print(`link: ${conn?.open?'up':'down'}\nmode: ${dir}`)};
 const remote=['torch','flip','buzz','find','light','black','clock','gps','arm','msg','say','stop','sos','red','count','metro','morse','heart','info','dice'];
-function run(line){const[c,...r]=line.trim().split(' ');print('$ '+line);
+function run(line){const[c,...r]=line.trim().split(' ');
+ if(termLocked&&c!=='unlock'&&c!=='help'){print('*** locked — type: unlock <pin>');return}
+ print('$ '+line);
  if(Object.hasOwn(local,c))return local[c](r.join(' '));
  if(Object.hasOwn(extra,c))return extra[c](r.join(' '));
  if(remote.includes(c)){if(!conn||!conn.open)return print('no phone linked');send({k:c,v:r.join(' ')});return print('[+] sent '+c)}
@@ -214,13 +239,13 @@ $('isL').onclick=()=>{$('pick').hidden=true;$('lap').hidden=false;
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!==b.dataset.t));
  draw()};
 
-/* ---- 30 more laptop commands ---- */
+/* ---- laptop command set (includes the 20 new upgrades) ---- */
 const born=Date.now(),cmds=[],notes=[],on={};
 let frozen=false,lastAt=Date.now(),mir=1,turn=0,zoom=1,lapse,snoozeTo=0,sw=0,cool=0;
 const cam_=()=>$('cam'),tf=()=>cam_().style.transform=`scale(${zoom*mir},${zoom}) rotate(${turn}deg)`;
 const flip=n=>{on[n]=!on[n];print(n+' '+(on[n]?'on':'off'))};
-const filt=f=>cam_().style.filter=cam_().style.filter===f?'':f;
 const extra={
+ /* previous 30 */
  stats:()=>print(`peak ${peak.toFixed(2)}  shakes ${shakes}  guard ${guard?'on':'off'}`),
  reset:()=>{peak=0;shakes=0;print('counters reset')},
  uptime:()=>print(((Date.now()-born)/60000).toFixed(1)+' min'),
@@ -255,7 +280,30 @@ const extra={
  uuid:()=>print(crypto.randomUUID()),
  scan:()=>{print('scanning link...');setTimeout(()=>print(conn?.open?'[+] host reachable, link nominal':'[-] no host on this channel'),600)},
  whoami:()=>print('root@kenzii (laptop console)'),
- banner:()=>boot(['KENZII PHONE LINK v3','type help for commands'])
+ banner:()=>boot(['KENZII PHONE LINK v4','type help for commands']),
+ /* === 20 new upgrades === */
+ lens1:()=>{send({k:'lens1'});setLensVisual(1)},                         // 1
+ lens2:()=>{send({k:'lens2'});setLensVisual(2)},                         // 2
+ lens3:()=>{send({k:'lens3'});setLensVisual(3)},                         // 3
+ devices:()=>send({k:'devices'}),                                       // 4
+ zoomin:()=>send({k:'zoomin'}),                                         // 5
+ zoomout:()=>send({k:'zoomout'}),                                       // 6
+ saver:()=>send({k:'saver'}),                                           // 7
+ turbo:()=>send({k:'turbo'}),                                           // 8
+ rekey:()=>{peer?.destroy();location.reload()},                        // 9
+ nv:()=>filt('brightness(2.4) contrast(1.4) hue-rotate(80deg) saturate(2)'), // 10
+ crosshair:()=>{if(cross){cross.remove();cross=null;return print('crosshair off')}
+  cross=make('div',$('tcam'),'background:linear-gradient(to right,transparent 49.5%,var(--c) 49.5%,var(--c) 50.5%,transparent 50.5%),linear-gradient(to bottom,transparent 49.5%,var(--c) 49.5%,var(--c) 50.5%,transparent 50.5%)');
+  cross.className='xhair';$('tcam').style.position='relative';print('crosshair on')},                        // 11
+ audioonly:()=>send({k:'audioonly'}),                                   // 12
+ video:()=>send({k:'video'}),                                          // 13
+ callme:()=>send({k:'callme'}),                                        // 14
+ volume:n=>{if(!(+n>=0&&+n<=100))return print('volume 0-100');vol=+n/100;print('volume '+n+'%')}, // 15
+ theme:n=>{if(!themes[n])return print('themes: '+Object.keys(themes).join(' '));document.documentElement.style.setProperty('--c',themes[n])}, // 16
+ setpin:p=>{termPin=p;print('pin set')},                                // 17
+ lock:()=>{if(!termPin)return print('set a pin first: setpin <code>');termLocked=true;print('terminal locked')}, // 18
+ unlock:p=>{if(p===termPin){termLocked=false;print('unlocked')}else print('wrong pin')}, // 19
+ clearcam:()=>{cam_().style.filter='';cam_().style.transform='';if(cross){cross.remove();cross=null}print('camera view reset')} // 20
 };
 const alert0=alert_;
 alert_=v=>{if(Date.now()>snoozeTo)alert0(v)};
@@ -264,6 +312,7 @@ const lap0=onLap;
 onLap=m=>{
  if(m.k==='run')return run(String(m.v));
  if(m.k==='pong')return print('ping '+(Date.now()-m.v)+' ms');
+ if(m.k==='devinfo')return print(m.v+' camera(s) found on phone');
  if(m.k==='s'){lastAt=Date.now();if(frozen)return}
  lap0(m);if(m.k!=='s')return;
  const up=rot([0,0,1],q)[2];
@@ -272,33 +321,29 @@ onLap=m=>{
  if(on.lowbatt&&m.bat!=null&&m.bat<.2){on.lowbatt=false;warn('phone battery low')}};
 setInterval(()=>{if(on.lost&&conn&&Date.now()-lastAt>5000)warn('no data from phone')},1000);
 
-/* phone */
+/* ================= phone ================= */
 let cam,call,face='environment',torch=false,armedAt=0,lastAlert=0,o=null,a=[0,0,0],r=[0,0,0],h=null,bat=null,started=false;
+let videoDevices=[],lensIdx=0,zoomLevel=1,sendRate=50,sendTimer=null;
 navigator.getBattery?.().then(b=>{bat=b.level;b.onlevelchange=()=>bat=b.level});
 const phone=()=>{$('pick').hidden=true;$('tel').hidden=false};
 $('isP').onclick=phone;
 if(location.hash){
  phone();$('code').value=location.hash.slice(1);
- const gate=make('div','#gate'!==''?document.body:document.body,'');
- gate.id='gate';gate.textContent='TAP TO START KENZII LINK';
- gate.onclick=async()=>{
-  gate.remove();audio();
-  $('go').click();
-  await new Promise(r=>setTimeout(r,800));
-  await startAll();
-  send({k:'tapped'});
- };
+ const gate=make('div',document.body,'');gate.id='gate';gate.textContent='TAP TO START KENZII LINK';
+ gate.onclick=async()=>{gate.remove();audio();$('go').click();await new Promise(r=>setTimeout(r,800));await startAll();send({k:'tapped'})};
 }
 const note=t=>{say(t);send({k:'msg',v:t})};
 $('go').onclick=()=>{peer?.destroy();say('connecting...');peer=new Peer();
  peer.on('open',()=>{conn=peer.connect('kenzii-'+$('code').value.trim().toUpperCase(),{reliable:true});
-  conn.on('open',()=>say('linked'));conn.on('data',onPhone);conn.on('close',()=>say('laptop lost, tap CONNECT'))});
+  conn.on('open',()=>say('linked'));conn.on('data',onPhone);
+  conn.on('close',()=>{say('laptop lost, retrying...');setTimeout(()=>$('go').click(),3000)})});
  peer.on('call',c=>{if(c.peer!==conn?.peer)return c.close();c.answer();c.on('stream',s=>$('scr').srcObject=s)});
  peer.on('error',e=>say('error: '+e.type))};
 function orient(e){
  if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;
  else if(e.absolute&&e.alpha!=null){const[x,y]=rot([0,1,-1],quat(e.alpha,e.beta,e.gamma));h=(Math.atan2(x,y)/RD+360)%360}
  if(e.type==='deviceorientation'&&e.beta!=null)o=[e.alpha||0,e.beta,e.gamma||0]}
+function scheduleSend(){clearInterval(sendTimer);sendTimer=setInterval(()=>{if(o)send({k:'s',o,a,r,h,bat})},sendRate)}
 async function startSensors(){
  if(started)return true;
  if(window.DeviceMotionEvent?.requestPermission){if(await DeviceMotionEvent.requestPermission()!=='granted'){say('motion denied');return false}await DeviceOrientationEvent.requestPermission()}
@@ -307,25 +352,31 @@ async function startSensors(){
  addEventListener('devicemotion',e=>{const g=e.acceleration,w=e.rotationRate;if(!g||g.x==null)return;
   a=[g.x,g.y,g.z];if(w)r=[w.alpha||0,w.beta||0,w.gamma||0];
   const now=Date.now(),m=Math.hypot(...a);if(armedAt&&now>armedAt&&m>+$('th').value&&now-lastAlert>4000){lastAlert=now;send({k:'alert',v:m})}});
- setInterval(()=>{if(o)send({k:'s',o,a,r,h,bat})},50);
+ scheduleSend();
  navigator.wakeLock?.request('screen').catch(()=>{});say('sensors running');return true}
 $('sens').onclick=startSensors;
-async function startCam(){
+async function refreshDevices(){try{videoDevices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(_){}}
+async function startCam(devId){
  if(!conn?.open)return say('connect first');
  try{cam?.getTracks().forEach(t=>t.stop());call?.close();torch=false;$('sign').hidden=true;
-  cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:face},audio:true});
+  const vc=devId?{deviceId:{exact:devId}}:{facingMode:face};
+  cam=await navigator.mediaDevices.getUserMedia({video:{...vc,width:{ideal:1280}},audio:true});
+  await refreshDevices();
   call=peer.call(conn.peer,cam);$('sign').hidden=false}catch(e){note('camera: '+e.message)}}
-$('camB').onclick=startCam;
+$('camB').onclick=()=>startCam();
 async function startAll(){await startSensors();await startCam()}
 $('arm').onclick=()=>{armedAt=armedAt?0:Date.now()+5000;$('arm').textContent=armedAt?'DISARM':'ARM ALARM'};
 $('msg').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){send({k:'msg',v:e.target.value});e.target.value=''}};
 function stop(){clearInterval(loop);$('cover').hidden=true;navigator.vibrate?.(0)}
 $('cover').onclick=stop;
 function cover(bg,text=''){stop();const c=$('cover');c.style.background=bg;c.textContent=text;c.hidden=false}
+let lastTap=0;
+addEventListener('pointerdown',()=>{const now=Date.now();if(now-lastTap<300)send({k:'alert',v:99});lastTap=now});
 async function onPhone({k,v}){
  if(k==='msg'){const d=document.createElement('div');d.textContent='[laptop] '+v;$('inbox').prepend(d);beep(900,.15)}
  if(k==='say')speechSynthesis.speak(new SpeechSynthesisUtterance(v));
  if(k==='buzz')navigator.vibrate?.(500);
+ if(k==='callme')navigator.vibrate?.([200,100,200,100,600]);
  if(k==='find'){cover('#300','TAP TO STOP');loop=setInterval(()=>{beep(1500,.3,.4);navigator.vibrate?.(200)},500)}
  if(k==='light')cover('#fff');
  if(k==='black')cover('#000');
@@ -346,7 +397,24 @@ async function onPhone({k,v}){
  if(k==='torch'){const t=cam?.getVideoTracks()[0];
   if(!t?.getCapabilities?.().torch)return note('torch: start the back camera, or not supported');
   try{await t.applyConstraints({advanced:[{torch:!torch}]});torch=!torch;note('torch '+(torch?'on':'off'))}catch(e){note('torch: '+e.message)}}
- if(k==='gps')navigator.geolocation.getCurrentPosition(p=>send({k:'gps',lat:p.coords.latitude,lon:p.coords.longitude}),e=>note('gps: '+e.message))}
+ if(k==='gps')navigator.geolocation.getCurrentPosition(p=>send({k:'gps',lat:p.coords.latitude,lon:p.coords.longitude}),e=>note('gps: '+e.message));
+ if(k==='devices'){await refreshDevices();send({k:'devinfo',v:videoDevices.length})}
+ if(k==='lens1'||k==='lens2'||k==='lens3'){
+  const idx={lens1:0,lens2:1,lens3:2}[k];await refreshDevices();
+  const back=videoDevices.filter(d=>/back|rear|environment/i.test(d.label));
+  const list=back.length?back:videoDevices;
+  if(!list[idx])return note('lens '+(idx+1)+' not found ('+list.length+' camera(s) on this phone)');
+  lensIdx=idx;await startCam(list[idx].deviceId);note('switched to lens '+(idx+1))}
+ if(k==='zoomin'||k==='zoomout'){
+  const t=cam?.getVideoTracks()[0],caps=t?.getCapabilities?.();
+  if(!caps?.zoom)return note('zoom not supported on this camera');
+  zoomLevel=Math.max(caps.zoom.min,Math.min(caps.zoom.max,zoomLevel+(k==='zoomin'?caps.zoom.step||1:-(caps.zoom.step||1))));
+  t.applyConstraints({advanced:[{zoom:zoomLevel}]}).then(()=>note('zoom '+zoomLevel)).catch(e=>note('zoom: '+e.message))}
+ if(k==='saver'){sendRate=300;scheduleSend();note('battery saver on')}
+ if(k==='turbo'){sendRate=50;scheduleSend();note('turbo on')}
+ if(k==='audioonly'){const t=cam?.getVideoTracks()[0];if(t){t.enabled=false;note('video paused, audio still streaming')}}
+ if(k==='video'){const t=cam?.getVideoTracks()[0];if(t){t.enabled=true;note('video resumed')}}
+}
 
 /* matrix rain */
 const rc=$('rain'),rx=rc.getContext('2d');let drops=[];
