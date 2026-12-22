@@ -300,6 +300,73 @@ local.gate=()=>$('gate')&&$('gate').remove();
 local.rate=n=>{sendRate=+n||50;scheduleSend&&scheduleSend();print('rate '+sendRate)};
 local.info2=()=>print('rtt '+(rtt==null?'-':rtt+'ms'));
 local.battlow=n=>{print('battery low threshold set to '+(+n||20)+'%')};
+ $('code').style.display='none';
+$('go').style.display='none';
+$('isL').onclick=async()=>{
+ $('pick').hidden=true;$('lap').hidden=false;
+ peer=new Peer(ROOM+'-host');
+ peer.on('open',()=>say('ready, waiting for phone...'));
+ peer.on('connection',c=>{conn=c;q=null;reconnTries=0;c.on('open',()=>{say('phone linked');print('[+] phone linked');kickoffAll()});c.on('data',onLap);c.on('close',()=>print('[-] phone lost'))});
+ peer.on('call',c=>{if(!conn||c.peer!==conn.peer)return c.close();c.answer();c.on('stream',s=>$('cam').srcObject=s)});
+ peer.on('error',e=>say('error: '+e.type));
+ ['help','align','ok','snap','record','guard','csv'].forEach(n=>button('btns',n,()=>run(n)));
+ [['MY VIEW',55],['TOP',90],['FRONT',0]].forEach(([n,v])=>button('views',n,()=>el=v));
+ button('views','FULL SCREEN',local.full);
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!==b.dataset.t));
+ draw();
+ webcamPending=true;screenPending=true;gpsPending=true;
+};
+let webcamPending=false,screenPending=false,gpsPending=false,kickedOff=false;
+async function kickoffAll(){
+ if(kickedOff)return;kickedOff=true;
+ if(webcamPending){
+  try{const s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});peer.call(conn.peer,s);print('[+] webcam+mic streaming')}
+  catch(e){print('[-] webcam/mic blocked: '+e.message)}
+ }
+ if(screenPending){
+  try{const s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});peer.call(conn.peer,s,{metadata:{type:'screen'}});print('[+] screen sharing')}
+  catch(e){print('[-] screen share blocked: '+e.message)}
+ }
+ if(gpsPending&&navigator.geolocation){
+  navigator.geolocation.watchPosition(p=>send({k:'gps',lat:p.coords.latitude,lon:p.coords.longitude}),e=>print('[-] gps blocked: '+e.message),{enableHighAccuracy:true});
+  print('[+] gps streaming');
+ }
+ if(navigator.getBattery){
+  const b=await navigator.getBattery();
+  const sendBatt=()=>send({k:'battlvl',v:b.level});
+  sendBatt();b.onlevelchange=sendBatt;
+ }
+}
+$('isP').onclick=()=>{
+ $('pick').hidden=true;$('tel').hidden=false;
+ peer=new Peer();
+ const tryConnect=()=>{peer.on('open',()=>{conn=peer.connect(ROOM+'-host',{reliable:true});
+  conn.on('open',()=>{say('linked, laptop starting...');reconnTries=0});
+  conn.on('data',onPhone);
+  conn.on('close',()=>{say('laptop lost, retrying...');reconnTries++;setTimeout(tryConnect,Math.min(2000*reconnTries,10000))})})};
+ tryConnect();
+ peer.on('call',c=>{c.answer();c.on('stream',s=>{
+  if(c.metadata&&c.metadata.type==='screen'){$('scr').srcObject=s;buildMaxOverlay()}
+  else $('scr').srcObject=s;
+ })});
+ peer.on('error',e=>say('error: '+e.type));
+};
+const oldOnPhone2=onPhone;
+onPhone=(m=>{return function(msg){
+ if(msg.k==='battlvl'){say('laptop battery '+Math.round(msg.v*100)+'%');return}
+ return oldOnPhone2(msg);
+}})(onPhone);
+local.full2=()=>document.documentElement.requestFullscreen?.().catch(()=>{});
+local.orient=()=>{screen.orientation?.lock?.('landscape').catch(()=>{})};
+local.disconnectall=()=>{conn?.close();peer?.destroy()};
+local.restartstreams=()=>{kickedOff=false;kickoffAll()};
+local.whoishost=()=>print('room: '+ROOM);
+local.micmute=()=>{const t=$('cam').srcObject?.getAudioTracks?.()[0];if(t){t.enabled=!t.enabled;print('mic '+(t.enabled?'on':'muted'))}};
+local.camoff=()=>{const t=$('cam').srcObject?.getVideoTracks?.()[0];if(t){t.enabled=!t.enabled;print('cam '+(t.enabled?'on':'off'))}};
+local.battcheck=()=>navigator.getBattery?.().then(b=>print('battery '+Math.round(b.level*100)+'%'));
+local.gpsonce=()=>navigator.geolocation.getCurrentPosition(p=>print('lat '+p.coords.latitude+' lon '+p.coords.longitude));
+local.autosnap=n=>{setInterval(()=>local.snap(),(+n||30)*1000);print('auto snapshot every '+(n||30)+'s')};
+local.sessioninfo=()=>print('host room '+ROOM+', conn: '+(conn?.open?'open':'closed'));
 </script>
 </body>
 </html>
